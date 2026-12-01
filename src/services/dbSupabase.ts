@@ -472,7 +472,7 @@ export const supabaseDbService = {
             // that rows the user did not touch are not re-sent. That turns a save of one lesson
             // into a single small write instead of re-uploading every substitution of the year.
             const needsContent = !!options?.uniqueKey;
-            const existingColumns = needsContent ? '*:id' : 'id';
+            const existingColumns = needsContent ? '*' : 'id';
             const { data: existing, error: fetchError } = await supabase
                 .from(tableName)
                 .select(existingColumns)
