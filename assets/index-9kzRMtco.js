@@ -1,4 +1,4 @@
-const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/Export-DpbS_aj2.js","assets/substitutionReporting-BwDQ6NZQ.js","assets/Reports-B4rOpf4j.js"])))=>i.map(i=>d[i]);
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/Export-BEcFj_DA.js","assets/substitutionReporting-wlbfVR7b.js","assets/Reports-TUZm9ZEG.js"])))=>i.map(i=>d[i]);
 true              &&(function polyfill() {
   const relList = document.createElement("link").relList;
   if (relList && relList.supports && relList.supports("modulepreload")) {
@@ -30441,7 +30441,7 @@ const CloudSaveStatus = ({ compact }) => {
       className: `flex items-center gap-1 rounded-lg font-bold ${cls} ${compact ? "max-w-[5.5rem] px-1.5 py-1 text-[10px]" : "gap-1.5 px-2 py-1 text-[11px]"}`,
       children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx(Icon, { name: icon, size: compact ? 12 : 13, className: icon === "Loader" ? "animate-spin shrink-0" : "shrink-0" }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "truncate leading-tight min-w-0", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "cloud-status-label truncate leading-tight min-w-0", children: [
           label,
           !compact && /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "font-medium opacity-80", children: [
             " · ",
@@ -39168,13 +39168,13 @@ const LessonCard = ({
               /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "font-bold text-slate-800 dark:text-slate-200 text-sm truncate", children: cls?.name }),
               /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-xs text-slate-400 truncate", children: subj?.name })
             ] }),
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-2 text-xs", children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: `font-medium ${isResolved ? "text-slate-400 line-through" : "text-red-500"}`, children: orig?.name }),
-              isResolved && /* @__PURE__ */ jsxRuntimeExports.jsx(Icon, { name: "ArrowRight", size: 10, className: "text-slate-300" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "subs-card-teachers flex items-center gap-2 text-xs min-w-0", children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: `subs-card-teacher min-w-0 font-medium ${isResolved ? "text-slate-400 line-through" : "text-red-500"}`, children: orig?.name }),
+              isResolved && /* @__PURE__ */ jsxRuntimeExports.jsx(Icon, { name: "ArrowRight", size: 10, className: "subs-card-teacher-arrow text-slate-300 shrink-0" }),
               isResolved && /* @__PURE__ */ jsxRuntimeExports.jsx(
                 "span",
                 {
-                  className: `font-bold ${isCancelled ? "text-red-600" : isConducted ? "text-blue-600" : "text-emerald-600"}`,
+                  className: `subs-card-teacher min-w-0 font-bold ${isCancelled ? "text-red-600" : isConducted ? "text-blue-600" : "text-emerald-600"}`,
                   children: isCancelled ? "СНЯТ" : isConducted ? "ПРОВЕДЕН" : repName
                 }
               )
@@ -39345,8 +39345,8 @@ const LessonCard = ({
             ] }) : /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "text-xs font-mono bg-slate-100 dark:bg-slate-700 px-2 py-1 rounded inline-block font-bold", children: replacementRoomName && !isRoomChanged ? replacementRoomName : originalRoomName }) })
           ] })
         ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center justify-between mt-3 pt-3 border-t border-slate-100 dark:border-slate-700", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: `text-base font-medium ${isResolved ? "text-slate-400 line-through" : "text-red-500"}`, children: orig?.name }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "subs-card-foot flex items-center justify-between mt-3 pt-3 border-t border-slate-100 dark:border-slate-700", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: `subs-card-teacher min-w-0 text-base font-medium ${isResolved ? "text-slate-400 line-through" : "text-red-500"}`, children: orig?.name }),
           !isResolved ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-2", children: [
             /* @__PURE__ */ jsxRuntimeExports.jsx(
               "button",
@@ -39370,7 +39370,7 @@ const LessonCard = ({
               {
                 type: "button",
                 onClick: () => onChangeRoom(l),
-                className: "px-4 py-2 bg-indigo-50 text-indigo-700 rounded-xl text-sm font-bold",
+                className: "subs-room-btn px-4 py-2 bg-indigo-50 text-indigo-700 rounded-xl text-sm font-bold",
                 children: "Изменить кабинет"
               }
             )
@@ -39415,7 +39415,7 @@ const LessonCard = ({
               {
                 type: "button",
                 onClick: () => onChangeRoom(l),
-                className: "px-3 py-2 text-indigo-700 bg-indigo-50 rounded-lg text-sm font-bold",
+                className: "subs-room-btn px-3 py-2 text-indigo-700 bg-indigo-50 rounded-lg text-sm font-bold",
                 children: "Изменить кабинет"
               }
             ),
@@ -42748,15 +42748,20 @@ const SubstitutionsPage = () => {
                     children: /* @__PURE__ */ jsxRuntimeExports.jsx(Icon, { name: "Printer", size: 20 })
                   }
                 ),
-                /* @__PURE__ */ jsxRuntimeExports.jsx(
+                /* @__PURE__ */ jsxRuntimeExports.jsxs(
                   "button",
                   {
                     onClick: () => {
                       setManualLessonSearch("");
                       setManualSearchModalOpen(true);
                     },
-                    className: "min-h-[40px] min-w-[40px] p-2 sm:p-3 bg-indigo-50 text-indigo-600 rounded-xl hover:bg-indigo-100",
-                    children: /* @__PURE__ */ jsxRuntimeExports.jsx(Icon, { name: "Search", size: 20 })
+                    className: "subs-local-search min-h-[40px] min-w-[40px] p-2 sm:p-3 bg-indigo-50 text-indigo-600 rounded-xl hover:bg-indigo-100",
+                    "aria-label": "Найти урок в списке",
+                    title: "Фильтр уроков на эту дату",
+                    children: [
+                      /* @__PURE__ */ jsxRuntimeExports.jsx(Icon, { name: "Search", size: 20 }),
+                      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "subs-local-search__label", children: "Урок" })
+                    ]
                   }
                 )
               ] })
@@ -43508,7 +43513,14 @@ const MobileShell = ({
   return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "app-mobile-root mesh-gradient-bg", children: [
     /* @__PURE__ */ jsxRuntimeExports.jsx("header", { className: "app-mobile-header no-print", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "app-mobile-header__row", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "app-mobile-header__brand", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "app-mobile-header__org", title: orgName, children: orgName }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(
+          "div",
+          {
+            className: `app-mobile-header__org${isSuperAdmin && organizations.length > 1 ? " app-mobile-header__org--dup" : ""}`,
+            title: orgName,
+            children: orgName
+          }
+        ),
         /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "app-mobile-header__title", children: title })
       ] }),
       isSuperAdmin && organizations.length > 1 && /* @__PURE__ */ jsxRuntimeExports.jsx(
@@ -43523,18 +43535,21 @@ const MobileShell = ({
       ),
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "app-mobile-header__actions", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx(CloudSaveStatus, { compact: true }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx(
+        /* @__PURE__ */ jsxRuntimeExports.jsxs(
           "button",
           {
             type: "button",
-            className: "app-mobile-icon-btn",
-            title: "Поиск",
-            "aria-label": "Поиск",
+            className: "app-mobile-icon-btn app-mobile-global-search",
+            title: "Поиск по разделам приложения",
+            "aria-label": "Поиск по приложению",
             onClick: () => {
               haptic();
               onOpenCommand();
             },
-            children: /* @__PURE__ */ jsxRuntimeExports.jsx(Icon, { name: "Search", size: 20 })
+            children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx(Icon, { name: "Search", size: 20 }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "app-mobile-global-search__label", children: "Все" })
+            ]
           }
         )
       ] })
@@ -43791,22 +43806,22 @@ const useSessionTimeout = ({
   return { resetTimer };
 };
 
-const DirectoryPage = React.lazy(() => __vitePreload(() => import('./Directory-BPQ1zeMg.js'),true              ?[]:void 0).then((m) => ({ default: m.DirectoryPage })));
-const BellsPage = React.lazy(() => __vitePreload(() => import('./Bells-B82PnjiU.js'),true              ?[]:void 0).then((m) => ({ default: m.BellsPage })));
-const AdminPage = React.lazy(() => __vitePreload(() => import('./Admin-D1A7UBML.js'),true              ?[]:void 0).then((m) => ({ default: m.AdminPage })));
-const SettingsPage = React.lazy(() => __vitePreload(() => import('./Settings-B6zpLNLd.js'),true              ?[]:void 0).then((m) => ({ default: m.SettingsPage })));
-const ExportPage = React.lazy(() => __vitePreload(() => import('./Export-DpbS_aj2.js'),true              ?__vite__mapDeps([0,1]):void 0).then((m) => ({ default: m.ExportPage })));
-const ReportsPage = React.lazy(() => __vitePreload(() => import('./Reports-B4rOpf4j.js'),true              ?__vite__mapDeps([2,1]):void 0).then((m) => ({ default: m.ReportsPage })));
-const ArchivePage = React.lazy(() => __vitePreload(() => import('./Archive-6p0pquWh.js'),true              ?[]:void 0).then((m) => ({ default: m.ArchivePage })));
-const DutyPage = React.lazy(() => __vitePreload(() => import('./Duty-BNuwJFtm.js'),true              ?[]:void 0).then((m) => ({ default: m.DutyPage })));
-const NutritionPage = React.lazy(() => __vitePreload(() => import('./Nutrition-DBUvX3Wm.js'),true              ?[]:void 0).then((m) => ({ default: m.NutritionPage })));
-const AbsenteeismPage = React.lazy(() => __vitePreload(() => import('./Absenteeism-TAV1s5uQ.js'),true              ?[]:void 0).then((m) => ({ default: m.AbsenteeismPage })));
-const CalendarPage = React.lazy(() => __vitePreload(() => import('./Calendar-DTkgQRc3.js'),true              ?[]:void 0).then((m) => ({ default: m.CalendarPage })));
-const PlannerPage = React.lazy(() => __vitePreload(() => import('./Planner-CTVm7UFR.js'),true              ?[]:void 0).then((m) => ({ default: m.PlannerPage })));
-const LoginPage = React.lazy(() => __vitePreload(() => import('./Login-DspVdf5y.js'),true              ?[]:void 0).then((m) => ({ default: m.LoginPage })));
-const MiniApp = React.lazy(() => __vitePreload(() => import('./MiniApp-d-ms6y38.js'),true              ?[]:void 0).then((m) => ({ default: m.MiniApp })));
+const DirectoryPage = React.lazy(() => __vitePreload(() => import('./Directory-BZuLGOvS.js'),true              ?[]:void 0).then((m) => ({ default: m.DirectoryPage })));
+const BellsPage = React.lazy(() => __vitePreload(() => import('./Bells-Db9XmCur.js'),true              ?[]:void 0).then((m) => ({ default: m.BellsPage })));
+const AdminPage = React.lazy(() => __vitePreload(() => import('./Admin-DMIeVYcs.js'),true              ?[]:void 0).then((m) => ({ default: m.AdminPage })));
+const SettingsPage = React.lazy(() => __vitePreload(() => import('./Settings-m02DXhLa.js'),true              ?[]:void 0).then((m) => ({ default: m.SettingsPage })));
+const ExportPage = React.lazy(() => __vitePreload(() => import('./Export-BEcFj_DA.js'),true              ?__vite__mapDeps([0,1]):void 0).then((m) => ({ default: m.ExportPage })));
+const ReportsPage = React.lazy(() => __vitePreload(() => import('./Reports-TUZm9ZEG.js'),true              ?__vite__mapDeps([2,1]):void 0).then((m) => ({ default: m.ReportsPage })));
+const ArchivePage = React.lazy(() => __vitePreload(() => import('./Archive-G1Ls4ps8.js'),true              ?[]:void 0).then((m) => ({ default: m.ArchivePage })));
+const DutyPage = React.lazy(() => __vitePreload(() => import('./Duty-DccYxi5b.js'),true              ?[]:void 0).then((m) => ({ default: m.DutyPage })));
+const NutritionPage = React.lazy(() => __vitePreload(() => import('./Nutrition-B-8ey7a7.js'),true              ?[]:void 0).then((m) => ({ default: m.NutritionPage })));
+const AbsenteeismPage = React.lazy(() => __vitePreload(() => import('./Absenteeism-CDFctsPV.js'),true              ?[]:void 0).then((m) => ({ default: m.AbsenteeismPage })));
+const CalendarPage = React.lazy(() => __vitePreload(() => import('./Calendar-DfbtxIuO.js'),true              ?[]:void 0).then((m) => ({ default: m.CalendarPage })));
+const PlannerPage = React.lazy(() => __vitePreload(() => import('./Planner-CWVgVIWw.js'),true              ?[]:void 0).then((m) => ({ default: m.PlannerPage })));
+const LoginPage = React.lazy(() => __vitePreload(() => import('./Login-DpSjzQYi.js'),true              ?[]:void 0).then((m) => ({ default: m.LoginPage })));
+const MiniApp = React.lazy(() => __vitePreload(() => import('./MiniApp-B3c7HsIN.js'),true              ?[]:void 0).then((m) => ({ default: m.MiniApp })));
 const MiniHomeRedirect = React.lazy(
-  () => __vitePreload(() => import('./MiniApp-d-ms6y38.js'),true              ?[]:void 0).then((m) => ({ default: m.MiniHomeRedirect }))
+  () => __vitePreload(() => import('./MiniApp-B3c7HsIN.js'),true              ?[]:void 0).then((m) => ({ default: m.MiniHomeRedirect }))
 );
 const NAVIGABLE_PAGE_IDS = [
   "dashboard",

@@ -1,4 +1,4 @@
-import { c as useAuth, u as useStaticData, af as useLocation, ad as useNavigate, r as reactExports, ag as initTelegramMiniApp, X as getActiveSemester, ah as hapticLight, j as jsxRuntimeExports, P as isInsideTelegram, I as Icon, ai as openExternalAppUrl, aj as NavLink, ak as getTelegramUserName, al as Outlet, am as Navigate, ae as authAdapter } from './index-B6Tg9B4e.js';
+import { c as useAuth, u as useStaticData, af as useLocation, ad as useNavigate, r as reactExports, ag as initTelegramMiniApp, X as getActiveSemester, ah as hapticLight, j as jsxRuntimeExports, P as isInsideTelegram, I as Icon, ai as openExternalAppUrl, aj as NavLink, ak as getTelegramUserName, al as Outlet, am as Navigate, ae as authAdapter } from './index-9kzRMtco.js';
 
 const ALL_NAV = [
   { to: "dashboard", pageId: "dashboard", label: "Главная", icon: "Home", short: "Главная" },
@@ -109,7 +109,14 @@ const MiniShell = ({ children }) => {
     /* @__PURE__ */ jsxRuntimeExports.jsxs("header", { className: "tg-shell-header", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "tg-shell-header__top", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "min-w-0 flex-1", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "tg-shell-header__org", title: orgName, children: orgName }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx(
+            "div",
+            {
+              className: `tg-shell-header__org${isSuperAdmin && organizations.length > 1 ? " app-mobile-header__org--dup" : ""}`,
+              title: orgName,
+              children: orgName
+            }
+          ),
           /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "tg-shell-header__title", children: title })
         ] }),
         isSuperAdmin && organizations.length > 1 && /* @__PURE__ */ jsxRuntimeExports.jsx(
