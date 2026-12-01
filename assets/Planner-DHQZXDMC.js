@@ -1,4 +1,4 @@
-import { C as supabase, L as safeLocalStorageGet, ac as safeLocalStorageSet, b as useToast, c as useAuth, u as useStaticData, r as reactExports, G as safeLocalStorageRemove, s as logger, j as jsxRuntimeExports, I as Icon, f as formatDateEuropean, D as DateInput, g as generateId } from './index-9kzRMtco.js';
+import { C as supabase, L as safeLocalStorageGet, ac as safeLocalStorageSet, b as useToast, c as useAuth, u as useStaticData, r as reactExports, G as safeLocalStorageRemove, s as logger, j as jsxRuntimeExports, I as Icon, f as formatDateEuropean, D as DateInput, g as generateId } from './index-9oVu6tYg.js';
 
 function parseExtras(raw) {
   if (!raw || typeof raw !== "object") return void 0;

@@ -1,4 +1,4 @@
-const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/Export-BEcFj_DA.js","assets/substitutionReporting-wlbfVR7b.js","assets/Reports-TUZm9ZEG.js"])))=>i.map(i=>d[i]);
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/Export-DJLEV49m.js","assets/substitutionReporting-KvSr-GO8.js","assets/Reports-sS_xG7P9.js"])))=>i.map(i=>d[i]);
 true              &&(function polyfill() {
   const relList = document.createElement("link").relList;
   if (relList && relList.supports && relList.supports("modulepreload")) {
@@ -34752,7 +34752,7 @@ ${conflictMessages.join("\n")}`
       onTouchMove: isMobile && viewMode !== "week" ? handleTouchMove : void 0,
       onTouchEnd: isMobile && viewMode !== "week" ? handleTouchEnd : void 0,
       children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-wrap items-center gap-3 mb-4 px-4 pt-2", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "schedule-screen-head flex flex-wrap items-center gap-3 mb-4 px-4 pt-2", children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { className: "text-xl font-bold text-slate-800 dark:text-white", children: "Расписание" }),
           /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex rounded-xl border border-slate-200 dark:border-slate-600 overflow-hidden text-sm font-bold", children: [
             /* @__PURE__ */ jsxRuntimeExports.jsx(
@@ -34800,7 +34800,7 @@ ${conflictMessages.join("\n")}`
           /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", className: "shrink-0 underline", onClick: () => setClipboard(null), children: "Сбросить" })
         ] }),
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "bg-white dark:bg-dark-800 p-3 sm:p-4 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 mb-4 sm:mb-6 flex flex-col gap-3 no-print w-full min-w-0", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex gap-2 items-center flex-wrap", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: `schedule-shift-row flex gap-2 items-center flex-wrap ${mobileToolsOpen ? "is-open" : ""}`, children: [
             /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex bg-slate-100 dark:bg-slate-700 p-1 rounded-xl shrink-0", children: [
               /* @__PURE__ */ jsxRuntimeExports.jsx(
                 "button",
@@ -38193,6 +38193,10 @@ const initTelegramMiniApp = () => {
       wa.enableClosingConfirmation?.();
     } catch {
     }
+    try {
+      wa.disableVerticalSwipes?.();
+    } catch {
+    }
   } catch {
   }
   return wa;
@@ -39151,7 +39155,7 @@ const LessonCard = ({
         onDragOver: (e) => onDragOver(e, l.id),
         onDragLeave,
         onDrop: (e) => onDrop(e, l),
-        className: `relative flex items-center gap-3 p-2 rounded-lg border transition-all 
+        className: `subs-compact relative flex items-center gap-3 p-2 rounded-lg border transition-all 
                     ${dragOverLessonId === l.id ? "ring-2 ring-indigo-500 bg-indigo-50 border-indigo-500 z-10" : "bg-white dark:bg-dark-800 border-slate-100 dark:border-slate-700"} 
                     ${draggedTeacherId && !isResolved && dragOverLessonId !== l.id ? "border-dashed border-indigo-300" : ""} overflow-hidden`,
         children: [
@@ -39165,7 +39169,7 @@ const LessonCard = ({
           ),
           /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex-1 min-w-0", children: [
             /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-2", children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "font-bold text-slate-800 dark:text-slate-200 text-sm truncate", children: cls?.name }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "subs-class font-bold text-slate-800 dark:text-slate-200 text-sm truncate", children: cls?.name }),
               /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-xs text-slate-400 truncate", children: subj?.name })
             ] }),
             /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "subs-card-teachers flex items-center gap-2 text-xs min-w-0", children: [
@@ -39376,7 +39380,7 @@ const LessonCard = ({
             )
           ] }) : /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-3 justify-end", children: [
             isCancelled ? /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-red-600 font-black text-sm uppercase", children: "УРОК СНЯТ" }) : isConducted ? /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-blue-600 font-bold text-sm", children: "ПРОВЕДЕН" }) : /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-col items-end", children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-emerald-600 font-bold text-base", children: repName || "Замена" }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "subs-rep-name text-emerald-600 font-bold text-base", children: repName || "Замена" }),
               isMergedGroup && /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-[10px] text-purple-500 font-bold", children: "ОБЪЕДИНЕНИЕ" })
             ] }),
             comment && /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-[11px] text-slate-500 italic mt-1 max-w-xs text-right", children: comment }),
@@ -43438,6 +43442,7 @@ const MobileShell = ({
   const location = useLocation();
   const navigate = useNavigate();
   const [moreOpen, setMoreOpen] = reactExports.useState(false);
+  const sheetDrag = reactExports.useRef({ y: 0, dy: 0 });
   const [feedbackOpen, setFeedbackOpen] = reactExports.useState(false);
   reactExports.useEffect(() => {
     document.documentElement.classList.add("app-mobile");
@@ -43565,87 +43570,103 @@ const MobileShell = ({
           onClick: () => setMoreOpen(false)
         }
       ),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "app-mobile-more__panel", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "app-mobile-more__handle", "aria-hidden": true }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "app-mobile-more__head", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Разделы" }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx(
-            "button",
-            {
-              type: "button",
-              className: "app-mobile-icon-btn",
-              onClick: () => setMoreOpen(false),
-              "aria-label": "Закрыть",
-              children: /* @__PURE__ */ jsxRuntimeExports.jsx(Icon, { name: "X", size: 18 })
-            }
-          )
-        ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "app-mobile-more__scroll", children: /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "app-mobile-more__grid", children: moreItems.map((item) => {
-          const active = currentPath === item.to;
-          return /* @__PURE__ */ jsxRuntimeExports.jsxs(
-            "button",
-            {
-              type: "button",
-              className: `app-mobile-more__item ${active ? "is-active" : ""}`,
-              onClick: () => go(item.to),
-              children: [
-                /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "app-mobile-more__item-icon", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Icon, { name: item.icon, size: 20 }) }),
-                /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: item.label })
-              ]
-            },
-            item.pageId
-          );
-        }) }) }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "app-mobile-more__footer", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "app-mobile-more__user", title: user?.email || "", children: user?.email || "Гость" }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "app-mobile-more__actions", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsxs(
-              "button",
-              {
-                type: "button",
-                className: "app-mobile-more__action",
-                onClick: () => {
-                  haptic();
-                  setMoreOpen(false);
-                  setFeedbackOpen(true);
+      /* @__PURE__ */ jsxRuntimeExports.jsxs(
+        "div",
+        {
+          className: "app-mobile-more__panel",
+          onTouchStart: (e) => {
+            sheetDrag.current = { y: e.touches[0].clientY, dy: 0 };
+          },
+          onTouchMove: (e) => {
+            sheetDrag.current.dy = e.touches[0].clientY - sheetDrag.current.y;
+          },
+          onTouchEnd: () => {
+            if (sheetDrag.current.dy > 72) setMoreOpen(false);
+            sheetDrag.current = { y: 0, dy: 0 };
+          },
+          children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "app-mobile-more__handle", "aria-hidden": true }),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "app-mobile-more__head", children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Разделы" }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx(
+                "button",
+                {
+                  type: "button",
+                  className: "app-mobile-icon-btn",
+                  onClick: () => setMoreOpen(false),
+                  "aria-label": "Закрыть",
+                  children: /* @__PURE__ */ jsxRuntimeExports.jsx(Icon, { name: "X", size: 18 })
+                }
+              )
+            ] }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "app-mobile-more__scroll", children: /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "app-mobile-more__grid", children: moreItems.map((item) => {
+              const active = currentPath === item.to;
+              return /* @__PURE__ */ jsxRuntimeExports.jsxs(
+                "button",
+                {
+                  type: "button",
+                  className: `app-mobile-more__item ${active ? "is-active" : ""}`,
+                  onClick: () => go(item.to),
+                  children: [
+                    /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "app-mobile-more__item-icon", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Icon, { name: item.icon, size: 20 }) }),
+                    /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: item.label })
+                  ]
                 },
-                children: [
-                  /* @__PURE__ */ jsxRuntimeExports.jsx(Icon, { name: "MessageSquare", size: 16 }),
-                  "Связь"
-                ]
-              }
-            ),
-            /* @__PURE__ */ jsxRuntimeExports.jsxs(
-              "button",
-              {
-                type: "button",
-                className: "app-mobile-more__action",
-                onClick: () => {
-                  haptic();
-                  setMoreOpen(false);
-                  onOpenAppearance();
-                },
-                children: [
-                  /* @__PURE__ */ jsxRuntimeExports.jsx(Icon, { name: "Settings", size: 16 }),
-                  "Тема"
-                ]
-              }
-            ),
-            /* @__PURE__ */ jsxRuntimeExports.jsxs(
-              "button",
-              {
-                type: "button",
-                className: "app-mobile-more__action app-mobile-more__action--danger",
-                onClick: handleLogout,
-                children: [
-                  /* @__PURE__ */ jsxRuntimeExports.jsx(Icon, { name: "LogOut", size: 16 }),
-                  "Выйти"
-                ]
-              }
-            )
-          ] })
-        ] })
-      ] })
+                item.pageId
+              );
+            }) }) }),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "app-mobile-more__footer", children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "app-mobile-more__user", title: user?.email || "", children: user?.email || "Гость" }),
+              /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "app-mobile-more__actions", children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsxs(
+                  "button",
+                  {
+                    type: "button",
+                    className: "app-mobile-more__action",
+                    onClick: () => {
+                      haptic();
+                      setMoreOpen(false);
+                      setFeedbackOpen(true);
+                    },
+                    children: [
+                      /* @__PURE__ */ jsxRuntimeExports.jsx(Icon, { name: "MessageSquare", size: 16 }),
+                      "Связь"
+                    ]
+                  }
+                ),
+                /* @__PURE__ */ jsxRuntimeExports.jsxs(
+                  "button",
+                  {
+                    type: "button",
+                    className: "app-mobile-more__action",
+                    onClick: () => {
+                      haptic();
+                      setMoreOpen(false);
+                      onOpenAppearance();
+                    },
+                    children: [
+                      /* @__PURE__ */ jsxRuntimeExports.jsx(Icon, { name: "Settings", size: 16 }),
+                      "Тема"
+                    ]
+                  }
+                ),
+                /* @__PURE__ */ jsxRuntimeExports.jsxs(
+                  "button",
+                  {
+                    type: "button",
+                    className: "app-mobile-more__action app-mobile-more__action--danger",
+                    onClick: handleLogout,
+                    children: [
+                      /* @__PURE__ */ jsxRuntimeExports.jsx(Icon, { name: "LogOut", size: 16 }),
+                      "Выйти"
+                    ]
+                  }
+                )
+              ] })
+            ] })
+          ]
+        }
+      )
     ] }),
     /* @__PURE__ */ jsxRuntimeExports.jsx(FeedbackModal, { isOpen: feedbackOpen, onClose: () => setFeedbackOpen(false) }),
     /* @__PURE__ */ jsxRuntimeExports.jsxs("nav", { className: "app-mobile-nav no-print", "aria-label": "Навигация", children: [
@@ -43806,22 +43827,22 @@ const useSessionTimeout = ({
   return { resetTimer };
 };
 
-const DirectoryPage = React.lazy(() => __vitePreload(() => import('./Directory-BZuLGOvS.js'),true              ?[]:void 0).then((m) => ({ default: m.DirectoryPage })));
-const BellsPage = React.lazy(() => __vitePreload(() => import('./Bells-Db9XmCur.js'),true              ?[]:void 0).then((m) => ({ default: m.BellsPage })));
-const AdminPage = React.lazy(() => __vitePreload(() => import('./Admin-DMIeVYcs.js'),true              ?[]:void 0).then((m) => ({ default: m.AdminPage })));
-const SettingsPage = React.lazy(() => __vitePreload(() => import('./Settings-m02DXhLa.js'),true              ?[]:void 0).then((m) => ({ default: m.SettingsPage })));
-const ExportPage = React.lazy(() => __vitePreload(() => import('./Export-BEcFj_DA.js'),true              ?__vite__mapDeps([0,1]):void 0).then((m) => ({ default: m.ExportPage })));
-const ReportsPage = React.lazy(() => __vitePreload(() => import('./Reports-TUZm9ZEG.js'),true              ?__vite__mapDeps([2,1]):void 0).then((m) => ({ default: m.ReportsPage })));
-const ArchivePage = React.lazy(() => __vitePreload(() => import('./Archive-G1Ls4ps8.js'),true              ?[]:void 0).then((m) => ({ default: m.ArchivePage })));
-const DutyPage = React.lazy(() => __vitePreload(() => import('./Duty-DccYxi5b.js'),true              ?[]:void 0).then((m) => ({ default: m.DutyPage })));
-const NutritionPage = React.lazy(() => __vitePreload(() => import('./Nutrition-B-8ey7a7.js'),true              ?[]:void 0).then((m) => ({ default: m.NutritionPage })));
-const AbsenteeismPage = React.lazy(() => __vitePreload(() => import('./Absenteeism-CDFctsPV.js'),true              ?[]:void 0).then((m) => ({ default: m.AbsenteeismPage })));
-const CalendarPage = React.lazy(() => __vitePreload(() => import('./Calendar-DfbtxIuO.js'),true              ?[]:void 0).then((m) => ({ default: m.CalendarPage })));
-const PlannerPage = React.lazy(() => __vitePreload(() => import('./Planner-CWVgVIWw.js'),true              ?[]:void 0).then((m) => ({ default: m.PlannerPage })));
-const LoginPage = React.lazy(() => __vitePreload(() => import('./Login-DpSjzQYi.js'),true              ?[]:void 0).then((m) => ({ default: m.LoginPage })));
-const MiniApp = React.lazy(() => __vitePreload(() => import('./MiniApp-B3c7HsIN.js'),true              ?[]:void 0).then((m) => ({ default: m.MiniApp })));
+const DirectoryPage = React.lazy(() => __vitePreload(() => import('./Directory-BeYL7uWT.js'),true              ?[]:void 0).then((m) => ({ default: m.DirectoryPage })));
+const BellsPage = React.lazy(() => __vitePreload(() => import('./Bells-Cq55h9DE.js'),true              ?[]:void 0).then((m) => ({ default: m.BellsPage })));
+const AdminPage = React.lazy(() => __vitePreload(() => import('./Admin-D8I69Rjh.js'),true              ?[]:void 0).then((m) => ({ default: m.AdminPage })));
+const SettingsPage = React.lazy(() => __vitePreload(() => import('./Settings-BTFKo06_.js'),true              ?[]:void 0).then((m) => ({ default: m.SettingsPage })));
+const ExportPage = React.lazy(() => __vitePreload(() => import('./Export-DJLEV49m.js'),true              ?__vite__mapDeps([0,1]):void 0).then((m) => ({ default: m.ExportPage })));
+const ReportsPage = React.lazy(() => __vitePreload(() => import('./Reports-sS_xG7P9.js'),true              ?__vite__mapDeps([2,1]):void 0).then((m) => ({ default: m.ReportsPage })));
+const ArchivePage = React.lazy(() => __vitePreload(() => import('./Archive-CXZ4IPgY.js'),true              ?[]:void 0).then((m) => ({ default: m.ArchivePage })));
+const DutyPage = React.lazy(() => __vitePreload(() => import('./Duty-D6seuCxX.js'),true              ?[]:void 0).then((m) => ({ default: m.DutyPage })));
+const NutritionPage = React.lazy(() => __vitePreload(() => import('./Nutrition-CpeR4GF8.js'),true              ?[]:void 0).then((m) => ({ default: m.NutritionPage })));
+const AbsenteeismPage = React.lazy(() => __vitePreload(() => import('./Absenteeism-E1gjtqhy.js'),true              ?[]:void 0).then((m) => ({ default: m.AbsenteeismPage })));
+const CalendarPage = React.lazy(() => __vitePreload(() => import('./Calendar-9R4LV0UT.js'),true              ?[]:void 0).then((m) => ({ default: m.CalendarPage })));
+const PlannerPage = React.lazy(() => __vitePreload(() => import('./Planner-DHQZXDMC.js'),true              ?[]:void 0).then((m) => ({ default: m.PlannerPage })));
+const LoginPage = React.lazy(() => __vitePreload(() => import('./Login-B_HY2VlQ.js'),true              ?[]:void 0).then((m) => ({ default: m.LoginPage })));
+const MiniApp = React.lazy(() => __vitePreload(() => import('./MiniApp-CwdBf8OP.js'),true              ?[]:void 0).then((m) => ({ default: m.MiniApp })));
 const MiniHomeRedirect = React.lazy(
-  () => __vitePreload(() => import('./MiniApp-B3c7HsIN.js'),true              ?[]:void 0).then((m) => ({ default: m.MiniHomeRedirect }))
+  () => __vitePreload(() => import('./MiniApp-CwdBf8OP.js'),true              ?[]:void 0).then((m) => ({ default: m.MiniHomeRedirect }))
 );
 const NAVIGABLE_PAGE_IDS = [
   "dashboard",
