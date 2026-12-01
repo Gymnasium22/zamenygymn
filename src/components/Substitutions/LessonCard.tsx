@@ -144,14 +144,14 @@ export const LessonCard: React.FC<LessonCardProps> = ({
                         </span>
                         <span className="text-xs text-slate-400 truncate">{subj?.name}</span>
                     </div>
-                    <div className="flex items-center gap-2 text-xs">
-                        <span className={`font-medium ${isResolved ? 'text-slate-400 line-through' : 'text-red-500'}`}>
+                    <div className="subs-card-teachers flex items-center gap-2 text-xs min-w-0">
+                        <span className={`subs-card-teacher min-w-0 font-medium ${isResolved ? 'text-slate-400 line-through' : 'text-red-500'}`}>
                             {orig?.name}
                         </span>
-                        {isResolved && <Icon name="ArrowRight" size={10} className="text-slate-300" />}
+                        {isResolved && <Icon name="ArrowRight" size={10} className="subs-card-teacher-arrow text-slate-300 shrink-0" />}
                         {isResolved && (
                             <span
-                                className={`font-bold ${isCancelled ? 'text-red-600' : isConducted ? 'text-blue-600' : 'text-emerald-600'}`}
+                                className={`subs-card-teacher min-w-0 font-bold ${isCancelled ? 'text-red-600' : isConducted ? 'text-blue-600' : 'text-emerald-600'}`}
                             >
                                 {isCancelled ? 'СНЯТ' : isConducted ? 'ПРОВЕДЕН' : repName}
                             </span>
@@ -350,8 +350,8 @@ export const LessonCard: React.FC<LessonCardProps> = ({
                 </div>
             </div>
 
-            <div className="flex items-center justify-between mt-3 pt-3 border-t border-slate-100 dark:border-slate-700">
-                <div className={`text-base font-medium ${isResolved ? 'text-slate-400 line-through' : 'text-red-500'}`}>
+            <div className="subs-card-foot flex items-center justify-between mt-3 pt-3 border-t border-slate-100 dark:border-slate-700">
+                <div className={`subs-card-teacher min-w-0 text-base font-medium ${isResolved ? 'text-slate-400 line-through' : 'text-red-500'}`}>
                     {orig?.name}
                 </div>
                 {!isResolved ? (
@@ -376,7 +376,7 @@ export const LessonCard: React.FC<LessonCardProps> = ({
                     <button
                         type="button"
                         onClick={() => onChangeRoom(l)}
-                        className="px-4 py-2 bg-indigo-50 text-indigo-700 rounded-xl text-sm font-bold"
+                        className="subs-room-btn px-4 py-2 bg-indigo-50 text-indigo-700 rounded-xl text-sm font-bold"
                     >
                         Изменить кабинет
                     </button>
@@ -441,7 +441,7 @@ export const LessonCard: React.FC<LessonCardProps> = ({
                         <button
                             type="button"
                             onClick={() => onChangeRoom(l)}
-                            className="px-3 py-2 text-indigo-700 bg-indigo-50 rounded-lg text-sm font-bold"
+                            className="subs-room-btn px-3 py-2 text-indigo-700 bg-indigo-50 rounded-lg text-sm font-bold"
                         >
                             Изменить кабинет
                         </button>

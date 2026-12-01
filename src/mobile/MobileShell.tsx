@@ -179,7 +179,10 @@ export const MobileShell: React.FC<MobileShellProps> = ({
             <header className="app-mobile-header no-print">
                 <div className="app-mobile-header__row">
                     <div className="app-mobile-header__brand">
-                        <div className="app-mobile-header__org" title={orgName}>
+                        <div
+                            className={`app-mobile-header__org${isSuperAdmin && organizations.length > 1 ? ' app-mobile-header__org--dup' : ''}`}
+                            title={orgName}
+                        >
                             {orgName}
                         </div>
                         <div className="app-mobile-header__title">{title}</div>
@@ -202,15 +205,16 @@ export const MobileShell: React.FC<MobileShellProps> = ({
                         <CloudSaveStatus compact />
                         <button
                             type="button"
-                            className="app-mobile-icon-btn"
-                            title="Поиск"
-                            aria-label="Поиск"
+                            className="app-mobile-icon-btn app-mobile-global-search"
+                            title="Поиск по разделам приложения"
+                            aria-label="Поиск по приложению"
                             onClick={() => {
                                 haptic();
                                 onOpenCommand();
                             }}
                         >
                             <Icon name="Search" size={20} />
+                            <span className="app-mobile-global-search__label">Все</span>
                         </button>
                         {/* Обратная связь и тема — в листе «Ещё», чтобы шапка не вылезала на узких экранах */}
                     </div>

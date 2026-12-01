@@ -97,7 +97,7 @@ describe('MobileShell', () => {
             </MemoryRouter>
         );
 
-        fireEvent.click(screen.getByLabelText('Поиск'));
+        fireEvent.click(screen.getByLabelText('Поиск по приложению'));
         expect(onOpenCommand).toHaveBeenCalled();
 
         fireEvent.click(screen.getByText('Ещё'));

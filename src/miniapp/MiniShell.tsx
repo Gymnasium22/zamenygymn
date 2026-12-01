@@ -143,7 +143,10 @@ export const MiniShell: React.FC<{ children?: React.ReactNode }> = ({ children }
             <header className="tg-shell-header">
                 <div className="tg-shell-header__top">
                     <div className="min-w-0 flex-1">
-                        <div className="tg-shell-header__org" title={orgName}>
+                        <div
+                            className={`tg-shell-header__org${isSuperAdmin && organizations.length > 1 ? ' app-mobile-header__org--dup' : ''}`}
+                            title={orgName}
+                        >
                             {orgName}
                         </div>
                         <div className="tg-shell-header__title">{title}</div>

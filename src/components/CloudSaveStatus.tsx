@@ -61,7 +61,7 @@ export const CloudSaveStatus: React.FC<{ compact?: boolean }> = ({ compact }) =>
             }`}
         >
             <Icon name={icon} size={compact ? 12 : 13} className={icon === 'Loader' ? 'animate-spin shrink-0' : 'shrink-0'} />
-            <span className="truncate leading-tight min-w-0">
+            <span className="cloud-status-label truncate leading-tight min-w-0">
                 {label}
                 {!compact && <span className="font-medium opacity-80"> · {sub}</span>}
             </span>

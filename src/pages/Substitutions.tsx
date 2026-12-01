@@ -2294,9 +2294,12 @@ export const SubstitutionsPage = () => {
                                     setManualLessonSearch('');
                                     setManualSearchModalOpen(true);
                                 }}
-                                className="min-h-[40px] min-w-[40px] p-2 sm:p-3 bg-indigo-50 text-indigo-600 rounded-xl hover:bg-indigo-100"
+                                className="subs-local-search min-h-[40px] min-w-[40px] p-2 sm:p-3 bg-indigo-50 text-indigo-600 rounded-xl hover:bg-indigo-100"
+                                aria-label="Найти урок в списке"
+                                title="Фильтр уроков на эту дату"
                             >
                                 <Icon name="Search" size={20} />
+                                <span className="subs-local-search__label">Урок</span>
                             </button>
                         </div>
                     </div>
