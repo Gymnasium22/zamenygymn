@@ -202,23 +202,25 @@ describe('getTargetLessonConflicts', () => {
 });
 
 describe('getMergeTargetLessons', () => {
-    it('возвращает все уроки целевого класса, включая подгруппы', () => {
+    it('возвращает только урок выбранного учителя, не добавляя другие подгруппы класса', () => {
         const source = lesson({ id: 'source', classId: '5A', teacherId: 'absent' });
         const targetFirst = lesson({ id: 'target-1', classId: '6B', teacherId: 'teacher-b' });
         const targetSecond = lesson({ id: 'target-2', classId: '6B', teacherId: 'teacher-c' });
 
         const targets = getMergeTargetLessons([source, targetFirst, targetSecond], [], date, source, 'teacher-b');
 
-        expect(targets.map((item) => item.id)).toEqual(['target-1', 'target-2']);
+        expect(targets.map((item) => item.id)).toEqual(['target-1']);
     });
 
-    it('возвращает уроки другой подгруппы того же класса', () => {
-        const source = lesson({ id: 'source', classId: '6B', teacherId: 'absent' });
-        const otherSubgroup = lesson({ id: 'target-2', classId: '6B', teacherId: 'teacher-b' });
+    it('возвращает только урок с выбранным учителем из существующей замены', () => {
+        const source = lesson({ id: 'source', classId: '5A', teacherId: 'absent' });
+        const target = lesson({ id: 'target', classId: '6B', teacherId: 'original-b' });
+        const otherSubgroup = lesson({ id: 'other', classId: '6B', teacherId: 'teacher-c' });
+        const existing = sub({ id: 'cover', scheduleItemId: target.id, replacementTeacherId: 'teacher-b' });
 
-        const targets = getMergeTargetLessons([source, otherSubgroup], [], date, source, 'teacher-b');
+        const targets = getMergeTargetLessons([source, target, otherSubgroup], [existing], date, source, 'teacher-b');
 
-        expect(targets.map((item) => item.id)).toEqual(['target-2']);
+        expect(targets.map((item) => item.id)).toEqual(['target']);
     });
 
     it('возвращает пустой список, если у заменяющего нет урока в это время', () => {

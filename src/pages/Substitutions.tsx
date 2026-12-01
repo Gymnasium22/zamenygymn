@@ -546,35 +546,13 @@ export const SubstitutionsPage = () => {
                 scheduleItemId: lesson.id,
                 originalTeacherId: lesson.teacherId,
                 replacementTeacherId: replacementId,
+                type: batchActionType === 'cancel' ? 'cancel' : isMerger ? 'merge' : 'teacher',
                 lessonAbsenceReason: batchAbsenceReason,
                 dayComment: dayComment || undefined,
                 isMerger
             };
             excludeSubstitutionIds.add(baseSub.id);
             createdSubs.push(baseSub);
-
-            if (isMerger) {
-                targetLessons
-                    .filter((target) => target.teacherId !== lesson.teacherId)
-                    .forEach((target) => {
-                        const extraSub: Substitution = {
-                            id: generateId(),
-                            date: selectedDate,
-                            scheduleItemId: lesson.id,
-                            originalTeacherId: target.teacherId,
-                            replacementTeacherId: target.teacherId,
-                            replacementClassId: target.classId,
-                            replacementSubjectId: target.subjectId,
-                            replacementRoomId: target.roomId,
-                            lessonAbsenceReason: batchAbsenceReason,
-                            dayComment: dayComment || undefined,
-                            isMerger: true,
-                            refusals: []
-                        };
-                        excludeSubstitutionIds.add(extraSub.id);
-                        createdSubs.push(extraSub);
-                    });
-            }
         }
 
         if (conflicts.length > 0) {
@@ -671,7 +649,7 @@ export const SubstitutionsPage = () => {
             const removedSubs = replacedSubs.filter((s) => !isRoomSubstitution(s));
             const filteredSubs = substitutionsRef.current.filter((s) => !removedSubs.some((row) => row.id === s.id));
 
-            const { conflicts, mergeTargetLessons } = getAssignmentConflicts(
+            const { conflicts } = getAssignmentConflicts(
                 item,
                 replacementId,
                 isMerger,
@@ -685,12 +663,13 @@ export const SubstitutionsPage = () => {
                 return;
             }
 
-            const subData = {
+            const subData: Substitution = {
                 id: generateId(),
                 date: selectedDate,
                 scheduleItemId: currentSubParams.scheduleItemId,
                 originalTeacherId: item.teacherId,
                 replacementTeacherId: replacementId,
+                type: replacementId === 'cancelled' ? 'cancel' : isMerger ? 'merge' : 'teacher',
                 replacementRoomId: selectedRoomId || undefined,
                 isMerger: isMerger,
                 lessonAbsenceReason:
@@ -704,26 +683,6 @@ export const SubstitutionsPage = () => {
 
             filteredSubs.push(subData);
 
-            // Объединение с классом, разбитым на подгруппы: у присоединяемого класса два урока
-            // (по одному на подгруппу) с разными учителями — на каждого нужна своя строка замены,
-            // иначе на карточке останется только один заменяющий учитель.
-            if (isMerger) {
-                mergeTargetLessons
-                    .filter((lesson) => lesson.teacherId !== item.teacherId)
-                    .forEach((lesson) => {
-                        const extraSub: Substitution = {
-                            ...subData,
-                            id: generateId(),
-                            originalTeacherId: lesson.teacherId,
-                            replacementTeacherId: lesson.teacherId,
-                            replacementClassId: lesson.classId,
-                            replacementSubjectId: lesson.subjectId,
-                            replacementRoomId: lesson.roomId || subData.replacementRoomId,
-                            refusals: []
-                        };
-                        filteredSubs.push(extraSub);
-                    });
-            }
             try {
                 await saveScheduleData({
                     substitutions: filteredSubs,
@@ -834,7 +793,7 @@ export const SubstitutionsPage = () => {
             }
 
             targetLessons.forEach((lesson) => {
-                const subData = {
+                const subData: Substitution = {
                     id: generateId(),
                     date: selectedDate,
                     scheduleItemId: currentSubParams.scheduleItemId,
@@ -842,6 +801,7 @@ export const SubstitutionsPage = () => {
                     replacementTeacherId: lesson.teacherId,
                     replacementClassId: lesson.classId,
                     replacementSubjectId: lesson.subjectId,
+                    type: 'merge',
                     isMerger: true,
                     replacementRoomId: lesson.roomId,
                     lessonAbsenceReason: lessonAbsenceReason || undefined,

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { dedupeSubstitutions, substitutionKey } from '../services/dbSupabase';
+import { dedupeSubstitutions, reconcileRowsByKey, substitutionKey } from '../services/dbSupabase';
 
 describe('substitutionKey', () => {
     it('различает строки замен разных учителей на одном уроке (объединение с подгруппами)', () => {
@@ -76,5 +76,66 @@ describe('dedupeSubstitutions', () => {
             { id: 'b', date: '2026-03-10', schedule_item_id: null }
         ];
         expect(dedupeSubstitutions(rows)).toHaveLength(2);
+    });
+
+    it('считает отсутствующий тип обычной заменой при сравнении ключей', () => {
+        const base = { date: '2026-03-10', schedule_item_id: 'lesson-1', replacement_teacher_id: 'teacher-A' };
+        expect(substitutionKey(base)).toBe(substitutionKey({ ...base, sub_type: 'teacher' }));
+    });
+});
+
+describe('reconcileRowsByKey', () => {
+    it('повторно использует серверный id вместо создания дубликата', () => {
+        const rows = [{
+            id: 'new-client-id',
+            date: '2026-03-10',
+            schedule_item_id: 'lesson-1',
+            replacement_teacher_id: 'teacher-A',
+            comment: 'updated'
+        }];
+        const existing = [{
+            id: 'server-id',
+            date: '2026-03-10',
+            schedule_item_id: 'lesson-1',
+            replacement_teacher_id: 'teacher-A',
+            comment: 'old'
+        }];
+
+        const toWrite = reconcileRowsByKey(rows, existing, substitutionKey);
+
+        expect(toWrite).toHaveLength(1);
+        expect(toWrite[0].id).toBe('server-id');
+        expect(rows[0].id).toBe('server-id');
+    });
+
+    it('не включает другие подгруппы урока в обновление выбранной строки', () => {
+        const rows = [{
+            id: 'new-client-id',
+            date: '2026-03-10',
+            schedule_item_id: 'lesson-1',
+            replacement_teacher_id: 'teacher-A',
+            comment: 'updated'
+        }];
+        const existing = [
+            {
+                id: 'teacher-a-row',
+                date: '2026-03-10',
+                schedule_item_id: 'lesson-1',
+                replacement_teacher_id: 'teacher-A',
+                comment: 'old'
+            },
+            {
+                id: 'teacher-b-row',
+                date: '2026-03-10',
+                schedule_item_id: 'lesson-1',
+                replacement_teacher_id: 'teacher-B',
+                comment: 'untouched'
+            }
+        ];
+
+        const toWrite = reconcileRowsByKey(rows, existing, substitutionKey);
+
+        expect(toWrite.map((row) => row.id)).toEqual(['teacher-a-row']);
+        expect(existing[1]).toMatchObject({ id: 'teacher-b-row', comment: 'untouched' });
     });
 });

@@ -86,8 +86,13 @@ export const ToastContainer = ({ toasts, onRemoveToast }: ToastContainerProps) =
 
     if (toasts.length === 0) return null;
 
-    return (
-        <div className="fixed top-4 right-3 z-[70] flex flex-col items-end gap-2 w-[min(22rem,calc(100vw-1.5rem))] max-w-sm pointer-events-none app-mobile-toast-stack">
+    return createPortal(
+        <div
+            role="region"
+            aria-label="Уведомления"
+            aria-live="polite"
+            className="fixed top-4 right-3 z-[100] flex flex-col items-end gap-2 w-[min(22rem,calc(100vw-1.5rem))] max-w-sm pointer-events-none app-mobile-toast-stack no-print"
+        >
             {toasts.length > 1 && (
                 <div className="flex justify-end w-full pointer-events-auto">
                     <button
@@ -110,7 +115,8 @@ export const ToastContainer = ({ toasts, onRemoveToast }: ToastContainerProps) =
                     />
                 </div>
             ))}
-        </div>
+        </div>,
+        document.body
     );
 };
 

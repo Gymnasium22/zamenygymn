@@ -54,9 +54,8 @@ export const isTeacherBusyAtSlot = (
 };
 
 /**
- * Возвращает все уроки целевого класса в том же слоте.
- * Если заменяющий занят на подгруппе, в объединение попадает весь класс,
- * а не только та подгруппа, которую ведёт заменяющий.
+ * Возвращает только уроки выбранного заменяющего учителя в том же слоте.
+ * Полное объединение со всеми подгруппами класса выполняется отдельным действием.
  */
 export const getMergeTargetLessons = (
     schedule: ScheduleItem[],
@@ -67,30 +66,24 @@ export const getMergeTargetLessons = (
 ): ScheduleItem[] => {
     if (!isRealTeacherId(replacementTeacherId)) return [];
 
-    const targetClassIds = new Set<string>();
+    const directTargets = schedule.filter(
+        (lesson) =>
+            lesson.id !== sourceLesson.id &&
+            lesson.teacherId === replacementTeacherId &&
+            isSameScheduleSlot(lesson, sourceLesson)
+    );
+    if (directTargets.length > 0) return directTargets;
 
-    schedule.forEach((lesson) => {
-        if (lesson.teacherId === replacementTeacherId && isSameScheduleSlot(lesson, sourceLesson)) {
-            targetClassIds.add(lesson.classId);
-        }
-    });
-
-    if (targetClassIds.size === 0) {
-        substitutions.forEach((sub) => {
-            if (sub.date !== date || sub.replacementTeacherId !== replacementTeacherId) return;
-            const lesson = schedule.find((item) => item.id === sub.scheduleItemId);
-            if (lesson && isSameScheduleSlot(lesson, sourceLesson)) {
-                targetClassIds.add(lesson.classId);
-            }
-        });
-    }
-
-    if (targetClassIds.size === 0) return [];
+    const substitutedLessonIds = new Set(
+        substitutions
+            .filter((sub) => sub.date === date && sub.replacementTeacherId === replacementTeacherId)
+            .map((sub) => sub.scheduleItemId)
+    );
 
     return schedule.filter(
         (lesson) =>
             lesson.id !== sourceLesson.id &&
-            targetClassIds.has(lesson.classId) &&
+            substitutedLessonIds.has(lesson.id) &&
             isSameScheduleSlot(lesson, sourceLesson)
     );
 };

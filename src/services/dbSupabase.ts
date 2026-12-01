@@ -37,11 +37,12 @@ export const substitutionKey = (row: Record<string, unknown>): string | null => 
     const lesson = (row.schedule_item_id ?? row.scheduleItemId) as string | null;
     if (!lesson) return null;
     const teacher = (row.replacement_teacher_id ?? row.replacementTeacherId) as string | null;
-    const kind = String(row.sub_type ?? row.type ?? '');
+    const storedKind = row.sub_type ?? row.type;
+    const isMerger = Boolean(row.is_merger ?? row.isMerger);
+    const kind = String(storedKind || (teacher === 'cancelled' ? 'cancel' : isMerger ? 'merge' : 'teacher'));
     const base = `${row.date ?? ''}|${lesson}`;
     const teacherPart = teacher ? `|${teacher}` : '';
-    const typePart = kind ? `|${kind}` : '';
-    return `${base}${teacherPart}${typePart}`;
+    return `${base}${teacherPart}|${kind}`;
 };
 
 // Collapse duplicates of the same lesson+date+teacher (old code could leave several rows):
@@ -213,6 +214,34 @@ const fetchExistingIds = async (tableName: string, ids: string[]): Promise<Set<s
 
 /** Rows already stored on the server, used to skip unchanged writes. */
 type ExistingRow = { id: string } & Record<string, unknown>;
+
+export const reconcileRowsByKey = <T extends Record<string, unknown>>(
+    rows: T[],
+    existingRows: ExistingRow[],
+    uniqueKey: (row: Record<string, unknown>) => string | null
+): T[] => {
+    const existingByKey = new Map<string, ExistingRow>();
+    existingRows.forEach((row) => {
+        const key = uniqueKey(row);
+        if (!key) return;
+        const previous = existingByKey.get(key);
+        if (!previous || String(row.updated_at ?? '') >= String(previous.updated_at ?? '')) {
+            existingByKey.set(key, row);
+        }
+    });
+
+    const toWrite: T[] = [];
+    rows.forEach((row) => {
+        const key = uniqueKey(row);
+        const target = key ? existingByKey.get(key) : undefined;
+        if (target) {
+            Object.assign(row, { id: target.id });
+            if (sameRowContent(row, target)) return;
+        }
+        toWrite.push(row);
+    });
+    return toWrite;
+};
 
 /**
  * Resolve a lesson reference from a non-schedule payload (substitutions, duty, ...).
@@ -430,15 +459,14 @@ export const supabaseDbService = {
                 /** Business key (e.g. date|schedule_item_id) — rows are matched against the server
                  *  by this key, so an existing row is updated instead of duplicated. */
                 uniqueKey?: (row: Record<string, unknown>) => string | null;
-                /** Column backing `uniqueKey` (used to find the row to update). */
-                uniqueKeyColumn?: string;
                 /** Rows that were removed in the UI. Only these may be deleted from the server. */
                 explicitDeleteIds?: string[];
             }
         ) => {
             if (!items) return;
             const startedAt = Date.now();
-            const mapped = items.map(mapItem).filter((item): item is Record<string, unknown> => item !== null);
+            let mapped = items.map(mapItem).filter((item): item is Record<string, unknown> => item !== null);
+            if (options?.uniqueKey) mapped = dedupeSubstitutions(mapped);
 
             // When rows are matched by business key we need their current content as well, so
             // that rows the user did not touch are not re-sent. That turns a save of one lesson
@@ -458,14 +486,14 @@ export const supabaseDbService = {
                 if (row && typeof row.id === 'string') existingById.set(row.id, row);
             });
             const existingIds = new Set(existingById.keys());
-            const newIds = new Set(mapped.map((item) => item.id as string).filter(Boolean));
+            const payloadIds = new Set(mapped.map((item) => item.id as string).filter(Boolean));
 
             // `protectedRows`: rows may only be removed by a payload that carries the full
             // collection. A stale/partial payload (one date, one lesson, a replayed offline
             // queue item) must never delete rows it simply does not know about — otherwise
             // assigned substitutions silently vanished and came back "not assigned" after
             // a page refresh. A handful of genuine removals still goes through.
-            const missingIds = Array.from(existingIds).filter((id) => !newIds.has(id));
+            const missingIds = Array.from(existingIds).filter((id) => !payloadIds.has(id));
             if (options?.protectedRows && missingIds.length > 0 && !options?.allowEmptyWipe) {
                 const bulkWipe =
                     missingIds.length > 2 &&
@@ -489,104 +517,18 @@ export const supabaseDbService = {
                 );
             }
 
-            if (mapped.length > 0) {
-                // Rows are matched against the server by their business key (lesson + date) and
-                // written in bulk. The previous version awaited one round-trip per row — a save
-                // of the whole substitution list issued ~95 sequential HTTP POSTs and the
-                // «Сохранение — отправка в облако» badge hung for many seconds.
-                if (options?.uniqueKey) {
-                    const uniqueKey = options.uniqueKey;
-                    const uniqueKeyColumn = options.uniqueKeyColumn as string;
+            const rowsToWrite = options?.uniqueKey
+                ? reconcileRowsByKey(mapped, existingRows, options.uniqueKey)
+                : mapped;
+            const finalIds = new Set(mapped.map((item) => item.id as string).filter(Boolean));
 
-                    // Group server rows by the same business key to find duplicates / existing rows.
-                    const existingByKey = new Map<string, ExistingRow>();
-                    existingRows.forEach((row) => {
-                        const key = uniqueKey(row);
-                        if (!key) return;
-                        const prev = existingByKey.get(key);
-                        // Prefer the most recently updated row (the one the UI would show).
-                        if (!prev || String(row.updated_at ?? '') >= String(prev.updated_at ?? '')) {
-                            existingByKey.set(key, row);
-                        }
-                    });
-
-                    const toWrite: Array<{ row: Record<string, unknown>; byKey: boolean }> = [];
-                    const writtenKeys = new Set<string>();
-                    for (const row of mapped) {
-                        const key = uniqueKey(row);
-                        const target = key ? existingByKey.get(key) : undefined;
-
-                        if (target) {
-                            // Same business key already stored: reuse its id so no duplicate
-                            // appears, and skip the write when nothing but the timestamp changes.
-                            row.id = target.id;
-                            if (sameRowContent(row, target)) {
-                                if (key) writtenKeys.add(key);
-                                continue;
-                            }
-                        } else if (key && writtenKeys.has(key)) {
-                            // Second row for the same key inside one payload. Update the row this
-                            // save just wrote for that key — `.eq(uniqueKeyColumn, …)` would touch
-                            // every row sharing that column (all subgroups of one lesson).
-                            const first = toWrite.find((w) => !w.byKey && key === uniqueKey(w.row));
-                            if (first) {
-                                row.id = first.row.id;
-                                first.row = row;
-                                continue;
-                            }
-                            toWrite.push({ row, byKey: true });
-                            continue;
-                        }
-
-                        if (key) writtenKeys.add(key);
-                        toWrite.push({ row, byKey: false });
-                    }
-
-                    if (toWrite.length > 0) {
-                        logger.log(`[DB Save] ${tableName}: writing ${toWrite.length} of ${mapped.length} rows`);
-                    }
-
-                    for (let i = 0; i < toWrite.length; i += WRITE_CHUNK_SIZE) {
-                        const chunk = toWrite.slice(i, i + WRITE_CHUNK_SIZE);
-                        const plain = chunk.filter((w) => !w.byKey).map((w) => w.row);
-                        const byKey = chunk.filter((w) => w.byKey).map((w) => w.row);
-
-                        await Promise.all([
-                            plain.length > 0
-                                ? (async () => {
-                                      const { error } = await supabase.from(tableName).upsert(plain);
-                                      if (error) throw error;
-                                  })()
-                                : Promise.resolve(),
-                            ...byKey.map(async (row) => {
-                                const { error } = await supabase
-                                    .from(tableName)
-                                    .update(row)
-                                    .eq('organization_id', orgId)
-                                    .eq(uniqueKeyColumn, row[uniqueKeyColumn] as string);
-                                if (error) throw error;
-                            })
-                        ]);
-                    }
-                } else {
-                    for (let i = 0; i < mapped.length; i += WRITE_CHUNK_SIZE) {
-                        const chunk = mapped.slice(i, i + WRITE_CHUNK_SIZE);
-                        const { error: upsertError } = await supabase.from(tableName).upsert(chunk);
-                        if (upsertError) throw upsertError;
-                    }
-                }
-            }
-
-            // With an explicit delete list (substitutions) only rows the user actually removed
-            // in this action are deleted. Deleting everything that is merely absent from the
-            // payload is what made one assignment disappear on every save: the client snapshot
-            // may be stale (a realtime refetch in flight, a replayed offline queue item,
-            // another device), and the missing row was treated as "removed".
+            // Explicitly replaced rows must be deleted before writes: their old business key
+            // may conflict with the new row. Other collections keep the safer write-first order.
             const idsToDelete = options?.explicitDeleteIds
                 ? Array.from(new Set(options.explicitDeleteIds)).filter(
-                      (id) => existingIds.has(id) && !newIds.has(id)
+                      (id) => existingIds.has(id) && !finalIds.has(id)
                   )
-                : Array.from(existingIds).filter((id) => !newIds.has(id));
+                : Array.from(existingIds).filter((id) => !finalIds.has(id));
             const DIRECTORY_TABLES = new Set(['teachers', 'subjects', 'classes', 'rooms']);
             if (DIRECTORY_TABLES.has(tableName) && idsToDelete.length > 0 && !options?.allowEmptyWipe) {
                 const looksLikeSeed =
@@ -604,14 +546,29 @@ export const supabaseDbService = {
                     );
                 }
             }
-            if (idsToDelete.length > 0) {
-                const { error: deleteError } = await supabase
+
+            const deleteRows = async () => {
+                if (idsToDelete.length === 0) return;
+                const { error } = await supabase
                     .from(tableName)
                     .delete()
                     .eq('organization_id', orgId)
                     .in('id', idsToDelete);
-                if (deleteError) throw deleteError;
+                if (error) throw error;
+            };
+
+            if (options?.explicitDeleteIds) await deleteRows();
+
+            if (rowsToWrite.length > 0) {
+                logger.log(`[DB Save] ${tableName}: writing ${rowsToWrite.length} of ${mapped.length} rows`);
             }
+            for (let i = 0; i < rowsToWrite.length; i += WRITE_CHUNK_SIZE) {
+                const chunk = rowsToWrite.slice(i, i + WRITE_CHUNK_SIZE);
+                const { error } = await supabase.from(tableName).upsert(chunk);
+                if (error) throw error;
+            }
+
+            if (!options?.explicitDeleteIds) await deleteRows();
 
             logger.log(
                 `[DB Save] ${tableName}: ${mapped.length} rows, ${idsToDelete.length} deleted in ${Date.now() - startedAt}ms`
@@ -933,7 +890,6 @@ export const supabaseDbService = {
 
         const substitutionSyncOptions = {
             uniqueKey: substitutionKey,
-            uniqueKeyColumn: 'schedule_item_id',
             explicitDeleteIds: Array.isArray((data as Record<string, unknown>).deletedSubstitutionIds)
                 ? ((data as Record<string, unknown>).deletedSubstitutionIds as string[])
                 : []
@@ -941,6 +897,11 @@ export const supabaseDbService = {
 
         const mapSubstitution = (s: Record<string, unknown>): Record<string, unknown> | null => {
             const repl = s.replacementTeacherId ?? s.replacement_teacher_id;
+            const isMerger = Boolean(s.isMerger ?? s.is_merger);
+            const subType =
+                s.type ??
+                s.sub_type ??
+                (repl === 'cancelled' ? 'cancel' : isMerger ? 'merge' : 'teacher');
             const obj = ensureTimestamps({
                 id: asUuid(s.id) || genId(),
                 organization_id: orgId,
@@ -952,13 +913,13 @@ export const supabaseDbService = {
                 replacement_room_id: asUuid(s.replacementRoomId ?? s.replacement_room_id),
                 replacement_class_id: asUuid(s.replacementClassId ?? s.replacement_class_id),
                 replacement_subject_id: asUuid(s.replacementSubjectId ?? s.replacement_subject_id),
-                is_merger: Boolean(s.isMerger ?? s.is_merger),
+                is_merger: isMerger,
                 lesson_absence_reason: s.lessonAbsenceReason ?? s.lesson_absence_reason ?? null,
                 refusals: Array.isArray(s.refusals) ? s.refusals : [],
                 comment: s.comment || null,
                 day_comment: s.dayComment ?? s.day_comment ?? null,
                 is_read: Boolean(s.isRead ?? s.is_read),
-                sub_type: s.type ?? s.sub_type ?? null,
+                sub_type: subType,
                 original_room_id: (s.originalRoomId ?? s.original_room_id) || null,
                 room_change_reason: s.roomChangeReason ?? s.room_change_reason ?? null,
                 room_change_scope: s.roomChangeScope ?? s.room_change_scope ?? null,
