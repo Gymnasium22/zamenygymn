@@ -1,4 +1,4 @@
-import { c as useAuth, u as useStaticData, af as useLocation, ad as useNavigate, r as reactExports, ag as initTelegramMiniApp, X as getActiveSemester, ah as hapticLight, j as jsxRuntimeExports, P as isInsideTelegram, I as Icon, ai as openExternalAppUrl, aj as NavLink, ak as getTelegramUserName, al as Outlet, am as Navigate, ae as authAdapter } from './index-Dv9b53Hd.js';
+import { c as useAuth, u as useStaticData, af as useLocation, ad as useNavigate, r as reactExports, ag as initTelegramMiniApp, X as getActiveSemester, ah as hapticLight, j as jsxRuntimeExports, P as isInsideTelegram, I as Icon, ai as openExternalAppUrl, aj as NavLink, ak as getTelegramUserName, al as Outlet, am as Navigate, ae as authAdapter } from './index-B6Tg9B4e.js';
 
 const ALL_NAV = [
   { to: "dashboard", pageId: "dashboard", label: "Главная", icon: "Home", short: "Главная" },

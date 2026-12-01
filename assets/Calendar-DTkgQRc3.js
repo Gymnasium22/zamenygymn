@@ -1,4 +1,4 @@
-import { r as reactExports, j as jsxRuntimeExports, I as Icon, M as Modal, D as DateInput, g as generateId, u as useStaticData, c as useAuth, b as useToast, L as safeLocalStorageGet, ac as safeLocalStorageSet } from './index-Dv9b53Hd.js';
+import { r as reactExports, j as jsxRuntimeExports, I as Icon, M as Modal, D as DateInput, g as generateId, u as useStaticData, c as useAuth, b as useToast, L as safeLocalStorageGet, ac as safeLocalStorageSet } from './index-B6Tg9B4e.js';
 
 const EVENT_COLORS = {
   holiday: "bg-red-500 text-white border-red-600 shadow-sm shadow-red-500/20",

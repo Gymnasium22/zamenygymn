@@ -1,4 +1,4 @@
-const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/Export-DMM-v4H5.js","assets/substitutionReporting-DdLCKTD1.js","assets/Reports-DtwT2C_N.js"])))=>i.map(i=>d[i]);
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/Export-DpbS_aj2.js","assets/substitutionReporting-BwDQ6NZQ.js","assets/Reports-B4rOpf4j.js"])))=>i.map(i=>d[i]);
 true              &&(function polyfill() {
   const relList = document.createElement("link").relList;
   if (relList && relList.supports && relList.supports("modulepreload")) {
@@ -25923,6 +25923,17 @@ const sortByOrder = (items) => [...items].sort((a, b) => {
   if (ao !== bo) return ao - bo;
   return String(a.name || "").localeCompare(String(b.name || ""), "ru", { sensitivity: "base" });
 });
+const fetchAllRows = async (tableName, columns, organizationId) => {
+  const pageSize = 1e3;
+  const rows = [];
+  for (let from = 0; ; from += pageSize) {
+    const { data, error } = await supabase.from(tableName).select(columns).eq("organization_id", organizationId).order("id").range(from, from + pageSize - 1);
+    if (error) throw error;
+    const page = data || [];
+    rows.push(...page);
+    if (page.length < pageSize) return rows;
+  }
+};
 const fetchExistingIds = async (tableName, ids) => {
   const uniqueIds = Array.from(new Set(ids)).filter(Boolean);
   if (uniqueIds.length === 0) return /* @__PURE__ */ new Set();
@@ -25998,7 +26009,7 @@ const supabaseDbService = {
           supabase.from("rooms").select("*").eq("organization_id", orgId),
           supabase.from("schedule_items").select("*").eq("semester", 1).eq("organization_id", orgId),
           supabase.from("schedule_items").select("*").eq("semester", 2).eq("organization_id", orgId),
-          supabase.from("substitutions").select("*").eq("organization_id", orgId),
+          fetchAllRows("substitutions", "*", orgId).then((data2) => ({ data: data2, error: null })),
           supabase.from("settings").select("*").eq("organization_id", orgId).maybeSingle(),
           supabase.from("duty").select("*").eq("organization_id", orgId),
           supabase.from("nutrition").select("*").eq("organization_id", orgId),
@@ -26146,9 +26157,8 @@ const supabaseDbService = {
       if (options?.uniqueKey) mapped = dedupeSubstitutions(mapped);
       const needsContent = !!options?.uniqueKey;
       const existingColumns = needsContent ? "*" : "id";
-      const { data: existing, error: fetchError } = await supabase.from(tableName).select(existingColumns).eq("organization_id", orgId);
-      if (fetchError) throw fetchError;
-      const existingRows = existing || [];
+      const existing = await fetchAllRows(tableName, existingColumns, orgId);
+      const existingRows = existing;
       const existingById = /* @__PURE__ */ new Map();
       existingRows.forEach((row) => {
         if (row && typeof row.id === "string") existingById.set(row.id, row);
@@ -43781,22 +43791,22 @@ const useSessionTimeout = ({
   return { resetTimer };
 };
 
-const DirectoryPage = React.lazy(() => __vitePreload(() => import('./Directory-D9sfsn5q.js'),true              ?[]:void 0).then((m) => ({ default: m.DirectoryPage })));
-const BellsPage = React.lazy(() => __vitePreload(() => import('./Bells-iVJxNJl7.js'),true              ?[]:void 0).then((m) => ({ default: m.BellsPage })));
-const AdminPage = React.lazy(() => __vitePreload(() => import('./Admin-B3u73Gf9.js'),true              ?[]:void 0).then((m) => ({ default: m.AdminPage })));
-const SettingsPage = React.lazy(() => __vitePreload(() => import('./Settings-BEtwtim7.js'),true              ?[]:void 0).then((m) => ({ default: m.SettingsPage })));
-const ExportPage = React.lazy(() => __vitePreload(() => import('./Export-DMM-v4H5.js'),true              ?__vite__mapDeps([0,1]):void 0).then((m) => ({ default: m.ExportPage })));
-const ReportsPage = React.lazy(() => __vitePreload(() => import('./Reports-DtwT2C_N.js'),true              ?__vite__mapDeps([2,1]):void 0).then((m) => ({ default: m.ReportsPage })));
-const ArchivePage = React.lazy(() => __vitePreload(() => import('./Archive-B8wrOANh.js'),true              ?[]:void 0).then((m) => ({ default: m.ArchivePage })));
-const DutyPage = React.lazy(() => __vitePreload(() => import('./Duty-DaQEbdb4.js'),true              ?[]:void 0).then((m) => ({ default: m.DutyPage })));
-const NutritionPage = React.lazy(() => __vitePreload(() => import('./Nutrition-MI2TaCaB.js'),true              ?[]:void 0).then((m) => ({ default: m.NutritionPage })));
-const AbsenteeismPage = React.lazy(() => __vitePreload(() => import('./Absenteeism-Dxtrts_J.js'),true              ?[]:void 0).then((m) => ({ default: m.AbsenteeismPage })));
-const CalendarPage = React.lazy(() => __vitePreload(() => import('./Calendar-a2cNPXWr.js'),true              ?[]:void 0).then((m) => ({ default: m.CalendarPage })));
-const PlannerPage = React.lazy(() => __vitePreload(() => import('./Planner-EgAgRHNf.js'),true              ?[]:void 0).then((m) => ({ default: m.PlannerPage })));
-const LoginPage = React.lazy(() => __vitePreload(() => import('./Login-BYm-yZku.js'),true              ?[]:void 0).then((m) => ({ default: m.LoginPage })));
-const MiniApp = React.lazy(() => __vitePreload(() => import('./MiniApp-B_JCuQGa.js'),true              ?[]:void 0).then((m) => ({ default: m.MiniApp })));
+const DirectoryPage = React.lazy(() => __vitePreload(() => import('./Directory-BPQ1zeMg.js'),true              ?[]:void 0).then((m) => ({ default: m.DirectoryPage })));
+const BellsPage = React.lazy(() => __vitePreload(() => import('./Bells-B82PnjiU.js'),true              ?[]:void 0).then((m) => ({ default: m.BellsPage })));
+const AdminPage = React.lazy(() => __vitePreload(() => import('./Admin-D1A7UBML.js'),true              ?[]:void 0).then((m) => ({ default: m.AdminPage })));
+const SettingsPage = React.lazy(() => __vitePreload(() => import('./Settings-B6zpLNLd.js'),true              ?[]:void 0).then((m) => ({ default: m.SettingsPage })));
+const ExportPage = React.lazy(() => __vitePreload(() => import('./Export-DpbS_aj2.js'),true              ?__vite__mapDeps([0,1]):void 0).then((m) => ({ default: m.ExportPage })));
+const ReportsPage = React.lazy(() => __vitePreload(() => import('./Reports-B4rOpf4j.js'),true              ?__vite__mapDeps([2,1]):void 0).then((m) => ({ default: m.ReportsPage })));
+const ArchivePage = React.lazy(() => __vitePreload(() => import('./Archive-6p0pquWh.js'),true              ?[]:void 0).then((m) => ({ default: m.ArchivePage })));
+const DutyPage = React.lazy(() => __vitePreload(() => import('./Duty-BNuwJFtm.js'),true              ?[]:void 0).then((m) => ({ default: m.DutyPage })));
+const NutritionPage = React.lazy(() => __vitePreload(() => import('./Nutrition-DBUvX3Wm.js'),true              ?[]:void 0).then((m) => ({ default: m.NutritionPage })));
+const AbsenteeismPage = React.lazy(() => __vitePreload(() => import('./Absenteeism-TAV1s5uQ.js'),true              ?[]:void 0).then((m) => ({ default: m.AbsenteeismPage })));
+const CalendarPage = React.lazy(() => __vitePreload(() => import('./Calendar-DTkgQRc3.js'),true              ?[]:void 0).then((m) => ({ default: m.CalendarPage })));
+const PlannerPage = React.lazy(() => __vitePreload(() => import('./Planner-CTVm7UFR.js'),true              ?[]:void 0).then((m) => ({ default: m.PlannerPage })));
+const LoginPage = React.lazy(() => __vitePreload(() => import('./Login-DspVdf5y.js'),true              ?[]:void 0).then((m) => ({ default: m.LoginPage })));
+const MiniApp = React.lazy(() => __vitePreload(() => import('./MiniApp-d-ms6y38.js'),true              ?[]:void 0).then((m) => ({ default: m.MiniApp })));
 const MiniHomeRedirect = React.lazy(
-  () => __vitePreload(() => import('./MiniApp-B_JCuQGa.js'),true              ?[]:void 0).then((m) => ({ default: m.MiniHomeRedirect }))
+  () => __vitePreload(() => import('./MiniApp-d-ms6y38.js'),true              ?[]:void 0).then((m) => ({ default: m.MiniHomeRedirect }))
 );
 const NAVIGABLE_PAGE_IDS = [
   "dashboard",
