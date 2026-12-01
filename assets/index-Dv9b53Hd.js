@@ -1,4 +1,4 @@
-const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/Export-QpukJL4V.js","assets/substitutionReporting-C96vs_mc.js","assets/Reports-B1KCS_Xj.js"])))=>i.map(i=>d[i]);
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/Export-DMM-v4H5.js","assets/substitutionReporting-DdLCKTD1.js","assets/Reports-DtwT2C_N.js"])))=>i.map(i=>d[i]);
 true              &&(function polyfill() {
   const relList = document.createElement("link").relList;
   if (relList && relList.supports && relList.supports("modulepreload")) {
@@ -26145,7 +26145,7 @@ const supabaseDbService = {
       let mapped = items.map(mapItem).filter((item) => item !== null);
       if (options?.uniqueKey) mapped = dedupeSubstitutions(mapped);
       const needsContent = !!options?.uniqueKey;
-      const existingColumns = needsContent ? "*:id" : "id";
+      const existingColumns = needsContent ? "*" : "id";
       const { data: existing, error: fetchError } = await supabase.from(tableName).select(existingColumns).eq("organization_id", orgId);
       if (fetchError) throw fetchError;
       const existingRows = existing || [];
@@ -28447,7 +28447,7 @@ const DataProvider = ({
                   detail: {
                     type: "danger",
                     title: "Ошибка сохранения",
-                    message: isSchemaError ? "В базе данных отсутствуют необходимые колонки. Выполните SQL-миграцию из supabase/migrations/20260629190000_add_settings_columns.sql и перезагрузите страницу." : isPartialPayloadError ? "Сохранение отменено, чтобы не удалить уже назначенные замены: список был неполным. Обновите страницу и повторите действие." : `Нарушение целостности данных: ${err.message || err.details || "проверьте связанные записи (классы, расписание, зоны дежурства)."}`
+                    message: isSchemaError ? "В базе данных отсутствуют необходимые колонки. Выполните SQL-миграцию из supabase/migrations/20260629190000_add_settings_columns.sql и перезагрузите страницу." : isPartialPayloadError ? "Сохранение отменено, чтобы не удалить уже назначенные замены: список был неполным. Обновите страницу и повторите действие." : `Нарушение целостности данных: ${err.details || err.message || "проверьте связанные записи (классы, расписание, зоны дежурства)."}`
                   }
                 })
               );
@@ -43781,22 +43781,22 @@ const useSessionTimeout = ({
   return { resetTimer };
 };
 
-const DirectoryPage = React.lazy(() => __vitePreload(() => import('./Directory-DeKvWJ5G.js'),true              ?[]:void 0).then((m) => ({ default: m.DirectoryPage })));
-const BellsPage = React.lazy(() => __vitePreload(() => import('./Bells-BUJ4OpU3.js'),true              ?[]:void 0).then((m) => ({ default: m.BellsPage })));
-const AdminPage = React.lazy(() => __vitePreload(() => import('./Admin-C31hFONO.js'),true              ?[]:void 0).then((m) => ({ default: m.AdminPage })));
-const SettingsPage = React.lazy(() => __vitePreload(() => import('./Settings-BCHWSB_d.js'),true              ?[]:void 0).then((m) => ({ default: m.SettingsPage })));
-const ExportPage = React.lazy(() => __vitePreload(() => import('./Export-QpukJL4V.js'),true              ?__vite__mapDeps([0,1]):void 0).then((m) => ({ default: m.ExportPage })));
-const ReportsPage = React.lazy(() => __vitePreload(() => import('./Reports-B1KCS_Xj.js'),true              ?__vite__mapDeps([2,1]):void 0).then((m) => ({ default: m.ReportsPage })));
-const ArchivePage = React.lazy(() => __vitePreload(() => import('./Archive-C3waKUmZ.js'),true              ?[]:void 0).then((m) => ({ default: m.ArchivePage })));
-const DutyPage = React.lazy(() => __vitePreload(() => import('./Duty-gUf0O_1E.js'),true              ?[]:void 0).then((m) => ({ default: m.DutyPage })));
-const NutritionPage = React.lazy(() => __vitePreload(() => import('./Nutrition-Uo7dVY3d.js'),true              ?[]:void 0).then((m) => ({ default: m.NutritionPage })));
-const AbsenteeismPage = React.lazy(() => __vitePreload(() => import('./Absenteeism-DrZGBnDR.js'),true              ?[]:void 0).then((m) => ({ default: m.AbsenteeismPage })));
-const CalendarPage = React.lazy(() => __vitePreload(() => import('./Calendar-D2ugRL4h.js'),true              ?[]:void 0).then((m) => ({ default: m.CalendarPage })));
-const PlannerPage = React.lazy(() => __vitePreload(() => import('./Planner-DO0uqLh_.js'),true              ?[]:void 0).then((m) => ({ default: m.PlannerPage })));
-const LoginPage = React.lazy(() => __vitePreload(() => import('./Login-wGOAsDDR.js'),true              ?[]:void 0).then((m) => ({ default: m.LoginPage })));
-const MiniApp = React.lazy(() => __vitePreload(() => import('./MiniApp-C23tO6pF.js'),true              ?[]:void 0).then((m) => ({ default: m.MiniApp })));
+const DirectoryPage = React.lazy(() => __vitePreload(() => import('./Directory-D9sfsn5q.js'),true              ?[]:void 0).then((m) => ({ default: m.DirectoryPage })));
+const BellsPage = React.lazy(() => __vitePreload(() => import('./Bells-iVJxNJl7.js'),true              ?[]:void 0).then((m) => ({ default: m.BellsPage })));
+const AdminPage = React.lazy(() => __vitePreload(() => import('./Admin-B3u73Gf9.js'),true              ?[]:void 0).then((m) => ({ default: m.AdminPage })));
+const SettingsPage = React.lazy(() => __vitePreload(() => import('./Settings-BEtwtim7.js'),true              ?[]:void 0).then((m) => ({ default: m.SettingsPage })));
+const ExportPage = React.lazy(() => __vitePreload(() => import('./Export-DMM-v4H5.js'),true              ?__vite__mapDeps([0,1]):void 0).then((m) => ({ default: m.ExportPage })));
+const ReportsPage = React.lazy(() => __vitePreload(() => import('./Reports-DtwT2C_N.js'),true              ?__vite__mapDeps([2,1]):void 0).then((m) => ({ default: m.ReportsPage })));
+const ArchivePage = React.lazy(() => __vitePreload(() => import('./Archive-B8wrOANh.js'),true              ?[]:void 0).then((m) => ({ default: m.ArchivePage })));
+const DutyPage = React.lazy(() => __vitePreload(() => import('./Duty-DaQEbdb4.js'),true              ?[]:void 0).then((m) => ({ default: m.DutyPage })));
+const NutritionPage = React.lazy(() => __vitePreload(() => import('./Nutrition-MI2TaCaB.js'),true              ?[]:void 0).then((m) => ({ default: m.NutritionPage })));
+const AbsenteeismPage = React.lazy(() => __vitePreload(() => import('./Absenteeism-Dxtrts_J.js'),true              ?[]:void 0).then((m) => ({ default: m.AbsenteeismPage })));
+const CalendarPage = React.lazy(() => __vitePreload(() => import('./Calendar-a2cNPXWr.js'),true              ?[]:void 0).then((m) => ({ default: m.CalendarPage })));
+const PlannerPage = React.lazy(() => __vitePreload(() => import('./Planner-EgAgRHNf.js'),true              ?[]:void 0).then((m) => ({ default: m.PlannerPage })));
+const LoginPage = React.lazy(() => __vitePreload(() => import('./Login-BYm-yZku.js'),true              ?[]:void 0).then((m) => ({ default: m.LoginPage })));
+const MiniApp = React.lazy(() => __vitePreload(() => import('./MiniApp-B_JCuQGa.js'),true              ?[]:void 0).then((m) => ({ default: m.MiniApp })));
 const MiniHomeRedirect = React.lazy(
-  () => __vitePreload(() => import('./MiniApp-C23tO6pF.js'),true              ?[]:void 0).then((m) => ({ default: m.MiniHomeRedirect }))
+  () => __vitePreload(() => import('./MiniApp-B_JCuQGa.js'),true              ?[]:void 0).then((m) => ({ default: m.MiniHomeRedirect }))
 );
 const NAVIGABLE_PAGE_IDS = [
   "dashboard",

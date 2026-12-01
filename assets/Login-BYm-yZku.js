@@ -1,4 +1,4 @@
-import { c as useAuth, ad as useNavigate, r as reactExports, j as jsxRuntimeExports, I as Icon, ae as authAdapter, s as logger } from './index-CMwL1Dcx.js';
+import { c as useAuth, ad as useNavigate, r as reactExports, j as jsxRuntimeExports, I as Icon, ae as authAdapter, s as logger } from './index-Dv9b53Hd.js';
 
 const LoginPage = () => {
   const { user, role, loading: authLoading, authError, isBlocked, allowedPages } = useAuth();

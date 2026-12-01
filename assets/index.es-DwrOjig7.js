@@ -1,5 +1,5 @@
-import { an as commonjsGlobal, ao as getDefaultExportFromCjs } from './index-CMwL1Dcx.js';
-import { _ as _typeof$1 } from './jspdf.es.min-CamaMym0.js';
+import { an as commonjsGlobal, ao as getDefaultExportFromCjs } from './index-Dv9b53Hd.js';
+import { _ as _typeof$1 } from './jspdf.es.min-D-k5d3Or.js';
 
 var es_promise = {};
 

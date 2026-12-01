@@ -1,5 +1,5 @@
-const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/jspdf.es.min-CamaMym0.js","assets/index-CMwL1Dcx.js","assets/index-BS-Ynehu.css"])))=>i.map(i=>d[i]);
-import { u as useStaticData, b as useToast, r as reactExports, S as Shift, e as formatDateISO, i as isShortDayOn, h as findShortDayPreset, k as DEFAULT_BELLS, j as jsxRuntimeExports, I as Icon, M as Modal, D as DateInput, p as purify, l as SHIFT_PERIODS, m as React, g as generateId, n as exportService, q as parseTelegramChatIds, f as formatDateEuropean, s as logger, _ as __vitePreload, t as formatTimeHM } from './index-CMwL1Dcx.js';
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/jspdf.es.min-D-k5d3Or.js","assets/index-Dv9b53Hd.js","assets/index-BS-Ynehu.css"])))=>i.map(i=>d[i]);
+import { u as useStaticData, b as useToast, r as reactExports, S as Shift, e as formatDateISO, i as isShortDayOn, h as findShortDayPreset, k as DEFAULT_BELLS, j as jsxRuntimeExports, I as Icon, M as Modal, D as DateInput, p as purify, l as SHIFT_PERIODS, m as React, g as generateId, n as exportService, q as parseTelegramChatIds, f as formatDateEuropean, s as logger, _ as __vitePreload, t as formatTimeHM } from './index-Dv9b53Hd.js';
 
 const timeToMin = (t) => {
   if (!t) return 0;
@@ -493,7 +493,7 @@ const BellsPage = () => {
     if (!exportRef.current) return;
     const [{ default: html2canvas }, { default: jsPDF }] = await Promise.all([
       __vitePreload(() => import('./html2canvas.esm-C_tcw68Z.js'),true              ?[]:void 0),
-      __vitePreload(() => import('./jspdf.es.min-CamaMym0.js').then(n => n.j),true              ?__vite__mapDeps([0,1,2]):void 0)
+      __vitePreload(() => import('./jspdf.es.min-D-k5d3Or.js').then(n => n.j),true              ?__vite__mapDeps([0,1,2]):void 0)
     ]);
     const canvas = await html2canvas(exportRef.current, { scale: 2, backgroundColor: "#ffffff" });
     const imgData = canvas.toDataURL("image/png");

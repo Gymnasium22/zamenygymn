@@ -1,4 +1,4 @@
-import { u as useStaticData, a as useScheduleData, r as reactExports, e as formatDateISO, S as Shift, v as getScheduleForDate, w as getDateOrToday, x as DAYS, j as jsxRuntimeExports, I as Icon, D as DateInput, l as SHIFT_PERIODS } from './index-CMwL1Dcx.js';
+import { u as useStaticData, a as useScheduleData, r as reactExports, e as formatDateISO, S as Shift, v as getScheduleForDate, w as getDateOrToday, x as DAYS, j as jsxRuntimeExports, I as Icon, D as DateInput, l as SHIFT_PERIODS } from './index-Dv9b53Hd.js';
 
 const AdminPage = () => {
   const { subjects, teachers, rooms, settings } = useStaticData();

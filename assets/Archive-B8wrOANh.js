@@ -1,4 +1,4 @@
-import { r as reactExports, j as jsxRuntimeExports, I as Icon, a8 as EmptyState, f as formatDateEuropean, U as DayOfWeek } from './index-CMwL1Dcx.js';
+import { r as reactExports, j as jsxRuntimeExports, I as Icon, a8 as EmptyState, f as formatDateEuropean, U as DayOfWeek } from './index-Dv9b53Hd.js';
 
 const TABS = [
   { id: "schedule1", label: "Расписание 1 пол.", icon: "Calendar" },
