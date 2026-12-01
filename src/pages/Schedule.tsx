@@ -1175,7 +1175,7 @@ export const SchedulePage = ({ readOnly: readOnlyProp = false, semester = 1 }: S
             onTouchEnd={isMobile && viewMode !== 'week' ? handleTouchEnd : undefined}
         >
             {/* На mobile shell заголовок уже в app-bar — не дублируем */}
-            <div className="flex flex-wrap items-center gap-3 mb-4 px-4 pt-2">
+            <div className="schedule-screen-head flex flex-wrap items-center gap-3 mb-4 px-4 pt-2">
                 <h2 className="text-xl font-bold text-slate-800 dark:text-white">Расписание</h2>
                 <div className="flex rounded-xl border border-slate-200 dark:border-slate-600 overflow-hidden text-sm font-bold">
                     <button
@@ -1219,7 +1219,7 @@ export const SchedulePage = ({ readOnly: readOnlyProp = false, semester = 1 }: S
             )}
             <div className="bg-white dark:bg-dark-800 p-3 sm:p-4 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 mb-4 sm:mb-6 flex flex-col gap-3 no-print w-full min-w-0">
                 {/* Primary row: shift + undo + mobile tools toggle */}
-                <div className="flex gap-2 items-center flex-wrap">
+                <div className={`schedule-shift-row flex gap-2 items-center flex-wrap ${mobileToolsOpen ? 'is-open' : ''}`}>
                     <div className="flex bg-slate-100 dark:bg-slate-700 p-1 rounded-xl shrink-0">
                         <button
                             onClick={() => setSelectedShift(Shift.First)}

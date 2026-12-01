@@ -124,7 +124,7 @@ export const LessonCard: React.FC<LessonCardProps> = ({
                 onDragOver={(e) => onDragOver(e, l.id)}
                 onDragLeave={onDragLeave}
                 onDrop={(e) => onDrop(e, l)}
-                className={`relative flex items-center gap-3 p-2 rounded-lg border transition-all 
+                className={`subs-compact relative flex items-center gap-3 p-2 rounded-lg border transition-all 
                     ${dragOverLessonId === l.id ? 'ring-2 ring-indigo-500 bg-indigo-50 border-indigo-500 z-10' : 'bg-white dark:bg-dark-800 border-slate-100 dark:border-slate-700'} 
                     ${draggedTeacherId && !isResolved && dragOverLessonId !== l.id ? 'border-dashed border-indigo-300' : ''} overflow-hidden`}
             >
@@ -139,7 +139,7 @@ export const LessonCard: React.FC<LessonCardProps> = ({
                 </div>
                 <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2">
-                        <span className="font-bold text-slate-800 dark:text-slate-200 text-sm truncate">
+                        <span className="subs-class font-bold text-slate-800 dark:text-slate-200 text-sm truncate">
                             {cls?.name}
                         </span>
                         <span className="text-xs text-slate-400 truncate">{subj?.name}</span>
@@ -389,7 +389,7 @@ export const LessonCard: React.FC<LessonCardProps> = ({
                             <span className="text-blue-600 font-bold text-sm">ПРОВЕДЕН</span>
                         ) : (
                             <div className="flex flex-col items-end">
-                                <span className="text-emerald-600 font-bold text-base">{repName || 'Замена'}</span>
+                                <span className="subs-rep-name text-emerald-600 font-bold text-base">{repName || 'Замена'}</span>
                                 {isMergedGroup && (
                                     <span className="text-[10px] text-purple-500 font-bold">ОБЪЕДИНЕНИЕ</span>
                                 )}

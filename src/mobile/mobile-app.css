@@ -962,25 +962,77 @@ html.app-mobile .subs-lesson-assign {
 @media (max-width: 767px) {
     html.app-mobile .subs-card-teachers,
     html.tg-mini-app .subs-card-teachers {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 1px;
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 4px;
         min-width: 0;
+        max-width: 100%;
     }
 
     html.app-mobile .subs-card-teacher,
-    html.tg-mini-app .subs-card-teacher {
-        display: block;
+    html.tg-mini-app .subs-card-teacher,
+    html.app-mobile .subs-rep-name,
+    html.tg-mini-app .subs-rep-name {
+        display: inline-block;
         max-width: 100%;
-        white-space: normal;
-        overflow-wrap: break-word;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        overflow-wrap: normal;
         word-break: keep-all;
-        line-height: 1.25;
+        line-height: 1.3;
     }
 
-    html.app-mobile .subs-card-teacher-arrow,
-    html.tg-mini-app .subs-card-teacher-arrow {
+    html.app-mobile .subs-compact,
+    html.tg-mini-app .subs-compact {
+        align-items: flex-start;
+    }
+
+    html.app-mobile .subs-class,
+    html.tg-mini-app .subs-class {
+        flex-shrink: 0;
+        overflow: visible;
+        text-overflow: clip;
+        max-width: none;
+    }
+
+    html.app-mobile .app-mobile-header__title {
+        white-space: normal;
+        overflow: hidden;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        line-height: 1.15;
+    }
+
+    html.app-mobile .schedule-screen-head {
+        display: none !important;
+    }
+
+    html.app-mobile .schedule-shift-row {
+        display: none !important;
+    }
+
+    html.app-mobile .schedule-shift-row.is-open {
+        display: flex !important;
+    }
+
+    html.app-mobile .no-scrollbar,
+    html.app-mobile .overflow-x-auto {
+        scrollbar-width: none;
+    }
+
+    html.app-mobile .no-scrollbar::-webkit-scrollbar,
+    html.app-mobile .overflow-x-auto::-webkit-scrollbar {
         display: none;
+    }
+
+    html.app-mobile .bento-card .grid.grid-cols-3 > * {
+        min-height: 4.25rem;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
     }
 
     html.app-mobile .subs-card-foot,

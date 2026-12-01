@@ -48,6 +48,7 @@ export type TelegramWebApp = {
     close: () => void;
     enableClosingConfirmation?: () => void;
     disableClosingConfirmation?: () => void;
+    disableVerticalSwipes?: () => void;
     setHeaderColor: (color: string) => void;
     setBackgroundColor: (color: string) => void;
     MainButton: {
@@ -154,6 +155,11 @@ export const initTelegramMiniApp = (): TelegramWebApp | null => {
             wa.enableClosingConfirmation?.();
         } catch {
             /* ignore */
+        }
+        try {
+            wa.disableVerticalSwipes?.();
+        } catch {
+            /* older clients */
         }
     } catch {
         // ignore

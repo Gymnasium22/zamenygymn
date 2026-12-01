@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useStaticData } from '../context/DataContext';
@@ -84,6 +84,7 @@ export const MobileShell: React.FC<MobileShellProps> = ({
     const location = useLocation();
     const navigate = useNavigate();
     const [moreOpen, setMoreOpen] = useState(false);
+    const sheetDrag = useRef({ y: 0, dy: 0 });
     const [feedbackOpen, setFeedbackOpen] = useState(false);
 
     useEffect(() => {
@@ -233,7 +234,19 @@ export const MobileShell: React.FC<MobileShellProps> = ({
                         aria-label="Закрыть"
                         onClick={() => setMoreOpen(false)}
                     />
-                    <div className="app-mobile-more__panel">
+                    <div
+                        className="app-mobile-more__panel"
+                        onTouchStart={(e) => {
+                            sheetDrag.current = { y: e.touches[0].clientY, dy: 0 };
+                        }}
+                        onTouchMove={(e) => {
+                            sheetDrag.current.dy = e.touches[0].clientY - sheetDrag.current.y;
+                        }}
+                        onTouchEnd={() => {
+                            if (sheetDrag.current.dy > 72) setMoreOpen(false);
+                            sheetDrag.current = { y: 0, dy: 0 };
+                        }}
+                    >
                         <div className="app-mobile-more__handle" aria-hidden />
                         <div className="app-mobile-more__head">
                             <span>Разделы</span>
