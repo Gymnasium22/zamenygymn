@@ -192,6 +192,29 @@ const sortByOrder = <T extends { order?: number; name?: string }>(items: T[]): T
         return String(a.name || '').localeCompare(String(b.name || ''), 'ru', { sensitivity: 'base' });
     });
 
+export const fetchAllRows = async (
+    tableName: string,
+    columns: string,
+    organizationId: string
+): Promise<Record<string, unknown>[]> => {
+    const pageSize = 1000;
+    const rows: Record<string, unknown>[] = [];
+
+    for (let from = 0; ; from += pageSize) {
+        const { data, error } = await supabase
+            .from(tableName)
+            .select(columns)
+            .eq('organization_id', organizationId)
+            .order('id')
+            .range(from, from + pageSize - 1);
+        if (error) throw error;
+
+        const page = (data || []) as unknown as Record<string, unknown>[];
+        rows.push(...page);
+        if (page.length < pageSize) return rows;
+    }
+};
+
 // Fetch IDs that already exist in a table (used to validate foreign references at runtime)
 const fetchExistingIds = async (tableName: string, ids: string[]): Promise<Set<string>> => {
     const uniqueIds = Array.from(new Set(ids)).filter(Boolean);
@@ -288,7 +311,7 @@ export const supabaseDbService = {
                     supabase.from('rooms').select('*').eq('organization_id', orgId),
                     supabase.from('schedule_items').select('*').eq('semester', 1).eq('organization_id', orgId),
                     supabase.from('schedule_items').select('*').eq('semester', 2).eq('organization_id', orgId),
-                    supabase.from('substitutions').select('*').eq('organization_id', orgId),
+                    fetchAllRows('substitutions', '*', orgId).then((data) => ({ data, error: null })),
                     supabase.from('settings').select('*').eq('organization_id', orgId).maybeSingle(),
                     supabase.from('duty').select('*').eq('organization_id', orgId),
                     supabase.from('nutrition').select('*').eq('organization_id', orgId),
@@ -473,14 +496,9 @@ export const supabaseDbService = {
             // into a single small write instead of re-uploading every substitution of the year.
             const needsContent = !!options?.uniqueKey;
             const existingColumns = needsContent ? '*' : 'id';
-            const { data: existing, error: fetchError } = await supabase
-                .from(tableName)
-                .select(existingColumns)
-                .eq('organization_id', orgId);
+            const existing = await fetchAllRows(tableName, existingColumns, orgId);
 
-            if (fetchError) throw fetchError;
-
-            const existingRows = (existing || []) as unknown as ExistingRow[];
+            const existingRows = existing as unknown as ExistingRow[];
             const existingById = new Map<string, ExistingRow>();
             existingRows.forEach((row) => {
                 if (row && typeof row.id === 'string') existingById.set(row.id, row);
