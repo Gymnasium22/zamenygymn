@@ -12,6 +12,7 @@ import { safeLocalStorageGet, safeLocalStorageSet } from '../utils/localStorage'
 import { logger } from '../utils/logger';
 import { useIsMobileApp } from '../hooks/useIsMobileApp';
 import { bellsForDate } from '../utils/bellsForDate';
+import { effectiveRoomId, isRoomSubstitution } from '../utils/roomSubstitution';
 
 // Enhanced interfaces for Live Search
 interface EntityStatus {
@@ -530,14 +531,13 @@ export const DashboardPage = () => {
             isSubstitution: boolean
         ): { text: string; color: EntityStatus['statusColor']; room: string } => {
             if (!lesson) return { text: 'Свободен', color: 'blue', room: '' };
-            const sub = substitutions.find((s) => s.date === todayStr && s.scheduleItemId === lesson.id);
-            if (sub?.replacementTeacherId === 'cancelled') return { text: 'Урок отменен', color: 'red', room: '' };
+            const lessonSubs = substitutions.filter((s) => s.date === todayStr && s.scheduleItemId === lesson.id);
+            const actualRoomId = effectiveRoomId(lesson, lessonSubs);
+            if (actualRoomId === undefined) return { text: 'Урок отменен', color: 'red', room: '' };
             const subjName = subjects.find((s) => s.id === lesson.subjectId)?.name || 'Предмет';
-            const roomName =
-                rooms.find((r) => r.id === (sub?.replacementRoomId || lesson.roomId))?.name ||
-                sub?.replacementRoomId ||
-                lesson.roomId ||
-                '?';
+            const roomName = actualRoomId
+                ? rooms.find((r) => r.id === actualRoomId)?.name || actualRoomId
+                : 'без кабинета';
             return {
                 text: `${subjName} ${isSubstitution ? '(Замена)' : ''}`,
                 color: isSubstitution ? 'amber' : 'green',
@@ -628,16 +628,16 @@ export const DashboardPage = () => {
                             s.shift === activeBell.shift
                     );
                     if (lesson) {
-                        const sub = substitutions.find((s) => s.date === todayStr && s.scheduleItemId === lesson.id);
-                        if (sub?.replacementTeacherId === 'cancelled') {
+                        const lessonSubs = substitutions.filter((s) => s.date === todayStr && s.scheduleItemId === lesson.id);
+                        const actualRoomId = effectiveRoomId(lesson, lessonSubs);
+                        if (actualRoomId === undefined) {
                             status.statusText = 'Урок отменен';
                             status.statusColor = 'red';
                         } else {
                             const subjName = subjects.find((s) => s.id === lesson.subjectId)?.name;
-                            const roomName =
-                                rooms.find((r) => r.id === (sub?.replacementRoomId || lesson.roomId))?.name ||
-                                sub?.replacementRoomId ||
-                                lesson.roomId;
+                            const roomName = actualRoomId
+                                ? rooms.find((r) => r.id === actualRoomId)?.name || actualRoomId
+                                : 'без кабинета';
                             status.statusText = subjName || 'Урок';
                             status.location = `Каб. ${roomName}`;
                             status.statusColor = 'green';
@@ -667,38 +667,27 @@ export const DashboardPage = () => {
                     isBusy: false
                 };
                 if (isLessonNow && activeBell) {
-                    const lesson = schedule.find(
-                        (s) =>
-                            s.roomId === r.id &&
-                            s.period === activeBell.period &&
-                            s.day === todayDayOfWeek &&
-                            s.shift === activeBell.shift
-                    );
-                    const subToThisRoom = substitutions.find(
-                        (s) => s.date === todayStr && s.replacementRoomId === r.id
-                    );
-                    let actualLesson = lesson;
-                    if (subToThisRoom) {
-                        const l = schedule.find((s) => s.id === subToThisRoom.scheduleItemId);
-                        if (l && l.period === activeBell.period && l.shift === activeBell.shift) actualLesson = l;
-                    }
-                    if (lesson) {
-                        const subFromThisRoom = substitutions.find(
-                            (s) =>
-                                s.date === todayStr &&
-                                s.scheduleItemId === lesson.id &&
-                                s.replacementRoomId &&
-                                s.replacementRoomId !== r.id
+                    const actualLesson = schedule.find((item) => {
+                        if (
+                            item.period !== activeBell.period ||
+                            item.day !== todayDayOfWeek ||
+                            item.shift !== activeBell.shift
+                        ) {
+                            return false;
+                        }
+                        const lessonSubs = substitutions.filter(
+                            (s) => s.date === todayStr && s.scheduleItemId === item.id
                         );
-                        if (subFromThisRoom) actualLesson = undefined;
-                    }
+                        return effectiveRoomId(item, lessonSubs) === r.id;
+                    });
                     if (actualLesson) {
-                        const clsName = classes.find((c) => c.id === actualLesson!.classId)?.name;
+                        const clsName = classes.find((c) => c.id === actualLesson.classId)?.name;
+                        const lessonSubs = substitutions.filter(
+                            (s) => s.scheduleItemId === actualLesson.id && s.date === todayStr
+                        );
+                        const teacherSub = lessonSubs.find((s) => !isRoomSubstitution(s));
                         const tName = teachers.find(
-                            (t) =>
-                                t.id ===
-                                (substitutions.find((s) => s.scheduleItemId === actualLesson!.id && s.date === todayStr)
-                                    ?.replacementTeacherId || actualLesson!.teacherId)
+                            (t) => t.id === (teacherSub?.replacementTeacherId || actualLesson.teacherId)
                         )?.name;
                         status.statusText = 'Занят';
                         status.location = `${clsName} • ${tName?.split(' ')[0]}`;

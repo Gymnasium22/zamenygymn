@@ -44,7 +44,7 @@ import {
     isTeacherBusyAtSlot,
     SubstitutionConflict
 } from '../utils/substitutionValidation';
-import { formatRoomArrow, isRoomSubstitution, roomLabel } from '../utils/roomSubstitution';
+import { effectiveRoomId, formatRoomArrow, isRoomSubstitution, roomLabel } from '../utils/roomSubstitution';
 import { FreeRoomDayModal, LessonPickModal, RoomChangeModal, ClassQuarantineModal } from '../components/Substitutions/RoomChangeModals';
 
 export const SubstitutionsPage = () => {
@@ -1439,7 +1439,16 @@ export const SubstitutionsPage = () => {
                     if (!item) return;
                     const cls = classes.find((c) => c.id === item.classId)?.name;
                     const subj = subjects.find((s) => s.id === item.subjectId)?.name;
-                    const teacher = teachers.find((t) => t.id === sub.originalTeacherId)?.name;
+                    const teacherSub = subsForTelegramDate.find(
+                        (row) => row.scheduleItemId === sub.scheduleItemId && !isRoomSubstitution(row)
+                    );
+                    const actualTeacherId =
+                        teacherSub &&
+                        teacherSub.replacementTeacherId !== 'cancelled' &&
+                        teacherSub.replacementTeacherId !== 'conducted'
+                            ? teacherSub.replacementTeacherId
+                            : sub.originalTeacherId;
+                    const teacher = teachers.find((t) => t.id === actualTeacherId)?.name;
                     const from = roomLabel(rooms, sub.originalRoomId || item.roomId);
                     const to = roomLabel(rooms, sub.replacementRoomId);
                     text += `🔹 **${item.period} урок** | ${escapeMarkdown(cls)} | ${escapeMarkdown(subj)}\n`;
@@ -1561,14 +1570,19 @@ export const SubstitutionsPage = () => {
                 const subj = subjects.find((s) => s.id === item.subjectId)?.name || '?';
 
                 const originalRoomId = item.roomId;
-                const replacementRoomId = sub.replacementRoomId;
-                const finalRoomId = replacementRoomId || originalRoomId;
-                const finalRoomName = rooms.find((r) => r.id === finalRoomId)?.name || finalRoomId || '—';
+                const lessonSubs = substitutions.filter(
+                    (row) => row.date === selectedDate && row.scheduleItemId === item.id
+                );
+                const roomSub = lessonSubs.find(isRoomSubstitution);
+                const actualRoomId = effectiveRoomId(item, lessonSubs);
+                const finalRoomName = actualRoomId
+                    ? rooms.find((r) => r.id === actualRoomId)?.name || actualRoomId
+                    : 'без кабинета';
 
                 const fromName = rooms.find((r) => r.id === (sub.originalRoomId || originalRoomId))?.name || 'без кабинета';
-                const toName = sub.type === 'room' ? roomLabel(rooms, sub.replacementRoomId) : finalRoomName;
+                const toName = roomSub ? roomLabel(rooms, roomSub.replacementRoomId) : finalRoomName;
                 const roomLine =
-                    sub.type === 'room' || (replacementRoomId && replacementRoomId !== originalRoomId)
+                    roomSub || (sub.replacementRoomId && sub.replacementRoomId !== originalRoomId)
                         ? formatRoomArrow(fromName, toName)
                         : `Каб. ${finalRoomName}`;
 
@@ -2641,7 +2655,7 @@ export const SubstitutionsPage = () => {
                         ref={tgRoomPrintRef1}
                         exportDate={selectedDate}
                         shift={Shift.First}
-                        substitutions={roomSubsForTelegramDate}
+                        substitutions={subsForTelegramDate}
                         getScheduleItemById={getScheduleItemById}
                         classesById={classesById}
                         subjectsById={subjectsById}
@@ -2654,7 +2668,7 @@ export const SubstitutionsPage = () => {
                         ref={tgRoomPrintRef2}
                         exportDate={selectedDate}
                         shift={Shift.Second}
-                        substitutions={roomSubsForTelegramDate}
+                        substitutions={subsForTelegramDate}
                         getScheduleItemById={getScheduleItemById}
                         classesById={classesById}
                         subjectsById={subjectsById}

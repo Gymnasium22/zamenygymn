@@ -179,8 +179,27 @@ const collectRoomOccupancies = (
             return;
         }
 
-        rows.filter((sub) => sub.replacementTeacherId !== 'cancelled').forEach((sub) => {
-            const roomId = sub.replacementRoomId || lesson.roomId;
+        const cancelled = rows.some(
+            (sub) => sub.replacementTeacherId === 'cancelled' && sub.type !== 'room'
+        );
+        if (cancelled) return;
+
+        const roomSub = rows.find(
+            (sub) =>
+                sub.type === 'room' ||
+                (!sub.type &&
+                    sub.replacementRoomId &&
+                    sub.replacementTeacherId === sub.originalTeacherId &&
+                    !sub.isMerger &&
+                    !sub.replacementClassId)
+        );
+        const teacherRows = rows.filter(
+            (sub) => sub.replacementTeacherId !== 'cancelled' && sub !== roomSub
+        );
+        const effectiveRows = roomSub && teacherRows.length > 0 ? teacherRows : roomSub ? [roomSub] : teacherRows;
+
+        effectiveRows.forEach((sub) => {
+            const roomId = roomSub ? roomSub.replacementRoomId : sub.replacementRoomId || lesson.roomId;
             if (!roomId) return;
             occupancies.push({
                 roomId,

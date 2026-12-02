@@ -115,6 +115,53 @@ describe('getRoomConflicts', () => {
 
         expect(conflicts).toHaveLength(0);
     });
+
+    it('учитывает только фактический кабинет при сочетании замены учителя и отдельной смены кабинета', () => {
+        const source = lesson({ id: 'source', classId: '5A', teacherId: 'absent', roomId: '101' });
+        const other = lesson({ id: 'other', classId: '6B', teacherId: 'teacher-b', roomId: '204' });
+        const substitutions = [
+            sub({ id: 'teacher', scheduleItemId: 'other', type: 'teacher', replacementTeacherId: 'teacher-c' }),
+            sub({
+                id: 'room',
+                scheduleItemId: 'other',
+                type: 'room',
+                originalTeacherId: 'teacher-b',
+                replacementTeacherId: 'teacher-b',
+                replacementRoomId: '305'
+            })
+        ];
+
+        expect(getRoomConflicts([source, other], substitutions, date, source, ['204'], new Set([source.id]))).toHaveLength(0);
+        expect(getRoomConflicts([source, other], substitutions, date, source, ['305'], new Set([source.id]))).toHaveLength(1);
+    });
+
+    it('не считает исходный кабинет занятым, если отдельная смена убирает кабинет у урока с заменой учителя', () => {
+        const source = lesson({ id: 'source', classId: '5A', teacherId: 'absent', roomId: '101' });
+        const other = lesson({ id: 'other', classId: '6B', teacherId: 'teacher-b', roomId: '204' });
+        const substitutions = [
+            sub({ id: 'teacher', scheduleItemId: 'other', type: 'teacher', replacementTeacherId: 'teacher-c' }),
+            sub({
+                id: 'room',
+                scheduleItemId: 'other',
+                type: 'room',
+                originalTeacherId: 'teacher-b',
+                replacementTeacherId: 'teacher-b'
+            })
+        ];
+
+        expect(getRoomConflicts([source, other], substitutions, date, source, ['204'], new Set([source.id]))).toHaveLength(0);
+    });
+
+    it('не считает кабинет занятым при сочетании отмены урока и записи о кабинете', () => {
+        const source = lesson({ id: 'source', classId: '5A', teacherId: 'absent', roomId: '101' });
+        const other = lesson({ id: 'other', classId: '6B', teacherId: 'teacher-b', roomId: '204' });
+        const substitutions = [
+            sub({ id: 'cancel', scheduleItemId: 'other', type: 'cancel', replacementTeacherId: 'cancelled' }),
+            sub({ id: 'room', scheduleItemId: 'other', type: 'room', replacementRoomId: '305' })
+        ];
+
+        expect(getRoomConflicts([source, other], substitutions, date, source, ['204', '305'], new Set([source.id]))).toHaveLength(0);
+    });
 });
 
 describe('getTargetLessonConflicts', () => {

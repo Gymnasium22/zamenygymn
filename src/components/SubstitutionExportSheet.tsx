@@ -11,6 +11,16 @@ import {
 import { getDateOrToday } from '../utils/helpers';
 import { formatRoomArrow, isRoomSubstitution, roomLabel } from '../utils/roomSubstitution';
 
+const isQuarantineEviction = (sub: Substitution, allSubs: Substitution[]): boolean =>
+    sub.roomChangeScope === 'quarantine' &&
+    Boolean(sub.originalRoomId) &&
+    allSubs.some(
+        (other) =>
+            other.id !== sub.id &&
+            other.roomChangeScope === 'quarantine' &&
+            other.replacementRoomId === sub.originalRoomId
+    );
+
 interface ReportHeaderProps {
     exportDate: string;
     dayComment?: string;
@@ -194,7 +204,8 @@ export const SubstitutionExportSheet = React.forwardRef<HTMLDivElement, Substitu
                                     ? subjectsById.get(sub.replacementSubjectId)
                                     : null;
 
-                                const isRoomChangeOnly = Boolean(roomSub) || (
+                                const teacherSubs = lessonSubs.filter((row) => !isRoomSubstitution(row));
+                                const isRoomChangeOnly = (teacherSubs.length === 0 && Boolean(roomSub)) || (
                                     sub.replacementTeacherId === sub.originalTeacherId &&
                                     newRoomId &&
                                     !swappedClass
@@ -255,10 +266,10 @@ export const SubstitutionExportSheet = React.forwardRef<HTMLDivElement, Substitu
                                                 </div>
                                             ) : (
                                                 <div className="flex flex-col">
-                                                    {lessonSubs.length > 1 || sub.isMerger ? (
+                                                    {teacherSubs.length > 1 || sub.isMerger ? (
                                                         <>
                                                             <span className="text-slate-800 text-xs">
-                                                                {lessonSubs
+                                                                {teacherSubs
                                                                     .map((ls) => {
                                                                         const tr = teachersById.get(
                                                                             ls.replacementTeacherId
@@ -352,14 +363,24 @@ export const RoomChangeExportSheet = React.forwardRef<HTMLDivElement, RoomChange
             [substitutions, getScheduleItemById, shift]
         );
 
+        const quarantineEvictions = shiftSubs
+            .filter((sub) => isQuarantineEviction(sub, shiftSubs))
+            .sort((a, b) => {
+                const itemA = getScheduleItemById(a.scheduleItemId);
+                const itemB = getScheduleItemById(b.scheduleItemId);
+                return (itemA?.period ?? 0) - (itemB?.period ?? 0);
+            });
+        const evictionIds = new Set(quarantineEvictions.map((sub) => sub.id));
+        const mainShiftSubs = shiftSubs.filter((sub) => !evictionIds.has(sub.id));
+
         const uniqueLessonIds = useMemo(
             () =>
-                Array.from(new Set(shiftSubs.map((s) => s.scheduleItemId))).sort((idA, idB) => {
+                Array.from(new Set(mainShiftSubs.map((s) => s.scheduleItemId))).sort((idA, idB) => {
                     const itemA = getScheduleItemById(idA);
                     const itemB = getScheduleItemById(idB);
                     return (itemA?.period ?? 0) - (itemB?.period ?? 0);
                 }),
-            [shiftSubs, getScheduleItemById]
+            [mainShiftSubs, getScheduleItemById]
         );
 
         if (shiftSubs.length === 0) return null;
@@ -404,7 +425,16 @@ export const RoomChangeExportSheet = React.forwardRef<HTMLDivElement, RoomChange
                                 if (!s) return null;
                                 const cls = classesById.get(s.classId);
                                 const subj = subjectsById.get(s.subjectId);
-                                const teacher = teachersById.get(sub.originalTeacherId);
+                                const teacherSub = substitutions.find(
+                                    (row) => row.scheduleItemId === lessonId && !isRoomSubstitution(row)
+                                );
+                                const actualTeacherId =
+                                    teacherSub &&
+                                    teacherSub.replacementTeacherId !== 'cancelled' &&
+                                    teacherSub.replacementTeacherId !== 'conducted'
+                                        ? teacherSub.replacementTeacherId
+                                        : sub.originalTeacherId;
+                                const teacher = teachersById.get(actualTeacherId);
                                 const fromRoom = roomLabel(rooms, sub.originalRoomId || s.roomId);
                                 const toRooms = lessonSubs
                                     .map((row) => roomLabel(rooms, row.replacementRoomId))
@@ -445,6 +475,38 @@ export const RoomChangeExportSheet = React.forwardRef<HTMLDivElement, RoomChange
                         </tbody>
                     </table>
                 </div>
+                {quarantineEvictions.length > 0 && (
+                    <div className="mt-4 rounded-lg border border-indigo-200 bg-indigo-50/60 px-4 py-3">
+                        <div className="mb-2 text-xs font-black uppercase tracking-wide text-indigo-700">
+                            Связанные переселения из-за карантина
+                        </div>
+                        <div className="grid grid-cols-2 gap-x-6 gap-y-1.5 text-xs">
+                            {quarantineEvictions.map((sub) => {
+                                const item = getScheduleItemById(sub.scheduleItemId);
+                                if (!item) return null;
+                                const teacherSub = substitutions.find(
+                                    (row) => row.scheduleItemId === sub.scheduleItemId && !isRoomSubstitution(row)
+                                );
+                                const teacherId =
+                                    teacherSub &&
+                                    teacherSub.replacementTeacherId !== 'cancelled' &&
+                                    teacherSub.replacementTeacherId !== 'conducted'
+                                        ? teacherSub.replacementTeacherId
+                                        : sub.originalTeacherId;
+                                return (
+                                    <div key={sub.id} className="flex items-center justify-between gap-3">
+                                        <span className="font-semibold text-slate-700">
+                                            {item.period} урок · {classesById.get(item.classId)?.name} · {teachersById.get(teacherId)?.name}
+                                        </span>
+                                        <span className="whitespace-nowrap font-bold text-indigo-700">
+                                            {roomLabel(rooms, sub.originalRoomId || item.roomId)} → {roomLabel(rooms, sub.replacementRoomId)}
+                                        </span>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    </div>
+                )}
                 <SubstitutionReportFooter />
             </div>
         );

@@ -1,7 +1,7 @@
 import React from 'react';
 import { Icon } from '../Icons';
 import { ScheduleItem, Substitution, SubstitutionParams, Teacher, Subject, ClassEntity, Room, Shift } from '../../types';
-import { isRoomSubstitution, roomLabel } from '../../utils/roomSubstitution';
+import { effectiveRoomId, isRoomSubstitution, roomLabel } from '../../utils/roomSubstitution';
 
 interface LessonCardProps {
     lesson: ScheduleItem;
@@ -109,12 +109,14 @@ export const LessonCard: React.FC<LessonCardProps> = ({
 
     // У каждого заменяющего свой кабинет (у подгрупп он может отличаться).
     const telegramRoomFor = (sub: Substitution | null | undefined) => {
-        const own = roomNameOf(sub?.replacementRoomId);
+        const effectiveId = roomSub ? effectiveRoomId(l, subs) : sub?.replacementRoomId;
+        const own = effectiveId === null ? 'без кабинета' : roomNameOf(effectiveId);
         if (!own) return originalRoomName;
         return own !== originalRoomName ? `${originalRoomName} -> ${own}` : own;
     };
     const telegramRoomChangedFor = (sub: Substitution | null | undefined) => {
-        const own = roomNameOf(sub?.replacementRoomId);
+        const effectiveId = roomSub ? effectiveRoomId(l, subs) : sub?.replacementRoomId;
+        const own = effectiveId === null ? 'без кабинета' : roomNameOf(effectiveId);
         return Boolean(own && own !== originalRoomName);
     };
 

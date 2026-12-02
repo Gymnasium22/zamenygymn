@@ -7,6 +7,7 @@ import {
     buildClassQuarantinePlan,
     describeRoomConflict,
     effectiveRoomId,
+    isRoomSubstitution,
     lessonsTouchingRoom,
     listRoomOptions,
     roomLabel,
@@ -365,16 +366,59 @@ export const FreeRoomDayModal = ({
         setRows((prev) => prev.map((row) => (row.lessonId === lessonId ? { ...row, ...patch } : row)));
     };
 
-    const prepared = touching.map((row) => {
+    const draft = touching.map((row) => {
         const state = rows.find((item) => item.lessonId === row.lesson.id);
-        const action = state?.action || 'later';
-        const chosen = state?.roomId || '';
+        return {
+            row,
+            action: state?.action || 'later',
+            chosen: state?.roomId || '',
+            source: state?.source || 'manual'
+        };
+    });
+    const changed = draft.filter((item) => item.action !== 'later' && !item.row.cancelled);
+    const changedIds = new Set(changed.map((item) => item.row.lesson.id));
+    const previewSubstitutions = data.substitutions.filter((sub) => {
+        if (sub.date !== date || !changedIds.has(sub.scheduleItemId)) return true;
+        if (isRoomSubstitution(sub)) return false;
+        return !changed.some(
+            (item) =>
+                item.row.lesson.id === sub.scheduleItemId &&
+                item.action === 'cancel' &&
+                sub.replacementTeacherId === 'cancelled'
+        );
+    });
+    changed.forEach((item) => {
+        const lesson = item.row.lesson;
+        if (item.action === 'cancel') {
+            previewSubstitutions.push({
+                id: `preview-cancel-${lesson.id}`,
+                date,
+                scheduleItemId: lesson.id,
+                originalTeacherId: lesson.teacherId,
+                replacementTeacherId: 'cancelled',
+                type: 'cancel'
+            });
+            return;
+        }
+        previewSubstitutions.push({
+            id: `preview-room-${lesson.id}`,
+            date,
+            scheduleItemId: lesson.id,
+            originalTeacherId: lesson.teacherId,
+            replacementTeacherId: lesson.teacherId,
+            type: 'room',
+            replacementRoomId: item.action === 'clear' ? undefined : item.chosen || undefined
+        });
+    });
+
+    const prepared = draft.map((item) => {
+        const { row, action, chosen, source } = item;
         const conflict =
             (action === 'suggest' || action === 'manual') && chosen
                 ? Boolean(
                       describeRoomConflict(
                           data.schedule,
-                          data.substitutions,
+                          previewSubstitutions,
                           date,
                           row.lesson,
                           chosen,
@@ -384,7 +428,7 @@ export const FreeRoomDayModal = ({
                       )
                   )
                 : false;
-        return { row, action, chosen, conflict, source: state?.source || 'manual' };
+        return { row, action, chosen, conflict, source };
     });
     const activeRows = prepared.filter((item) => !item.row.cancelled);
     const summary = {
@@ -706,6 +750,15 @@ export const ClassQuarantineModal = ({
     const evictedRows = rows.filter((r) => r.move.kind === 'evicted');
     const skipped = evictedRows.filter((r) => !r.chosen).length;
     const applicable = rows.filter((r) => r.chosen);
+    const roomKeys = new Set<string>();
+    const hasDuplicateDestination = rows.some((row) => {
+        if (!row.chosen) return false;
+        const key = `${row.move.lesson.shift}_${row.move.lesson.period}_${row.chosen}`;
+        if (roomKeys.has(key)) return true;
+        roomKeys.add(key);
+        return false;
+    });
+    const hasUnresolvedMoves = skipped > 0 || hasDuplicateDestination;
 
     return (
         <Modal
@@ -725,7 +778,8 @@ export const ClassQuarantineModal = ({
                         </button>
                         <button
                             type="button"
-                            disabled={applicable.length === 0}
+                            disabled={applicable.length === 0 || hasUnresolvedMoves}
+                            title={hasUnresolvedMoves ? 'Сначала выберите свободный кабинет для каждого выезжающего урока' : undefined}
                             onClick={() =>
                                 onApply({
                                     classId,
@@ -784,6 +838,11 @@ export const ClassQuarantineModal = ({
                         {warning}
                     </p>
                 ))}
+                {hasUnresolvedMoves && (
+                    <p className="rounded-lg bg-rose-50 dark:bg-rose-900/20 px-3 py-2 text-rose-700 dark:text-rose-300">
+                        Нельзя применить неполный план: каждый выезжающий урок должен получить отдельный свободный кабинет, иначе в карантинном кабинете возникнет наложение.
+                    </p>
+                )}
                 {classId && roomId && plan.moves.length === 0 && (
                     <p className="text-slate-500">Нечего переселять: у класса нет уроков в других кабинетах, а в выбранном кабинете нет чужих уроков.</p>
                 )}
