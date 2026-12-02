@@ -116,12 +116,16 @@ describe('карантин класса', () => {
         expect(plan.moves.find((m) => m.kind === 'evicted')?.needsManual).toBe(true);
     });
 
-    it('не садит подгруппы в один кабинет и предупреждает', () => {
+    it('сохраняет параллельные уроки в плане для ручного разведения по кабинетам', () => {
         const a = lesson({ id: 'cl1', classId: 'c7v', period: 1, roomId: 'r205', subjectId: 'math' });
         const b = lesson({ id: 'cl2', classId: 'c7v', period: 1, roomId: 'r301', subjectId: 'eng' });
         const plan = buildClassQuarantinePlan([a, b], [], qDate, 'Пн', 'c7v', 'r101', qRooms, qClasses);
-        expect(plan.moves).toEqual([]);
-        expect(plan.warnings.join(' ')).toContain('несколько уроков');
+        expect(plan.moves).toEqual([
+            { lesson: a, kind: 'class', fromRoomId: 'r205', toRoomId: 'r101', needsManual: true },
+            { lesson: b, kind: 'class', fromRoomId: 'r301', toRoomId: 'r101', needsManual: true }
+        ]);
+        expect(plan.warnings).toHaveLength(1);
+        expect(plan.warnings[0]).toContain('несколько уроков');
     });
 
     it('пропускает отменённые уроки класса и кабинета', () => {

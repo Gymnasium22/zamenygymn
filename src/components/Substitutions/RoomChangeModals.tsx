@@ -698,6 +698,7 @@ export const ClassQuarantineModal = ({
         reason: string;
         comment: string;
         rows: { lesson: ScheduleItem; kind: 'class' | 'evicted'; roomId: string; source: 'auto' | 'manual'; conflict: boolean }[];
+        teacherAssignments: { lesson: ScheduleItem; replacementTeacherId: string }[];
     }) => void;
 }) => {
     const [classId, setClassId] = useState('');
@@ -705,6 +706,8 @@ export const ClassQuarantineModal = ({
     const [reason, setReason] = useState('');
     const [comment, setComment] = useState('');
     const [manual, setManual] = useState<Record<string, string>>({});
+    const [sharedSlots, setSharedSlots] = useState<Record<string, boolean>>({});
+    const [singleTeachers, setSingleTeachers] = useState<Record<string, string>>({});
 
     const className = data.classes.find((c) => c.id === classId)?.name || '';
     const plan = useMemo(
@@ -721,44 +724,62 @@ export const ClassQuarantineModal = ({
             ),
         [data, date, dayName, classId, roomId]
     );
-    useEffect(() => setManual({}), [classId, roomId]);
+    useEffect(() => {
+        setManual({});
+        setSharedSlots({});
+        setSingleTeachers({});
+    }, [classId, roomId]);
     useEffect(() => {
         if (className && (!reason || reason.startsWith('Карантин'))) setReason(`Карантин ${className}`);
     }, [className]);
 
-    // Занятость слота ПОСЛЕ переселений — для ручного выбора кабинета выезжающим урокам.
-    const occupiedAfterPlan = (lesson: ScheduleItem): Set<string> => {
-        const busy = new Set<string>();
-        data.schedule
-            .filter((l) => l.day === dayName && l.shift === lesson.shift && l.period === lesson.period)
-            .forEach((l) => {
-                const current = effectiveRoomId(l, data.substitutions.filter((s) => s.date === date && s.scheduleItemId === l.id));
-                if (current === undefined) return; // урок снят
-                const move = plan.moves.find((m) => m.lesson.id === l.id);
-                const finalRoom = move ? move.toRoomId || manual[l.id] || null : current;
-                if (finalRoom) busy.add(finalRoom);
-            });
-        return busy;
-    };
-
     const rows = plan.moves.map((move) => ({
         move,
-        chosen: move.toRoomId || manual[move.lesson.id] || '',
-        source: (move.toRoomId ? 'auto' : 'manual') as 'auto' | 'manual'
+        chosen: manual[move.lesson.id] ?? move.toRoomId ?? '',
+        source: (manual[move.lesson.id] !== undefined ? 'manual' : 'auto') as 'auto' | 'manual'
     }));
+
+    const slotKey = (lesson: ScheduleItem) => `${lesson.shift}_${lesson.period}`;
+    const parallelGroups = new Map<string, ScheduleItem[]>();
+    data.schedule
+        .filter((lesson) => lesson.day === dayName && lesson.classId === classId)
+        .filter((lesson) => effectiveRoomId(lesson, data.substitutions.filter((s) => s.date === date && s.scheduleItemId === lesson.id)) !== undefined)
+        .forEach((lesson) => {
+            const key = slotKey(lesson);
+            parallelGroups.set(key, [...(parallelGroups.get(key) || []), lesson]);
+        });
+    parallelGroups.forEach((lessons, key) => {
+        if (lessons.length < 2) parallelGroups.delete(key);
+    });
+
+    const conflictingLessons = (lesson: ScheduleItem, chosen: string): ScheduleItem[] => {
+        if (!chosen) return [];
+        return data.schedule.filter((other) => {
+            if (other.id === lesson.id || other.day !== dayName || other.shift !== lesson.shift || other.period !== lesson.period) return false;
+            const current = effectiveRoomId(other, data.substitutions.filter((s) => s.date === date && s.scheduleItemId === other.id));
+            if (current === undefined) return false;
+            const row = rows.find((item) => item.move.lesson.id === other.id);
+            return (row ? row.chosen || null : current) === chosen;
+        });
+    };
+    const hasRoomConflict = (lesson: ScheduleItem, chosen: string) => {
+        const conflicts = conflictingLessons(lesson, chosen);
+        const shared = sharedSlots[slotKey(lesson)];
+        return conflicts.some((other) => !shared || !parallelGroups.get(slotKey(lesson))?.some((item) => item.id === other.id));
+    };
+
+    const roomOptions = (move: (typeof plan.moves)[number]) => {
+        const preferred = move.kind === 'evicted' ? plan.classRoomIds : [];
+        return data.rooms
+            .map((room) => ({ room, busy: hasRoomConflict(move.lesson, room.id), preferred: preferred.includes(room.id) }))
+            .sort((a, b) => Number(b.preferred) - Number(a.preferred) || Number(a.busy) - Number(b.busy) || a.room.name.localeCompare(b.room.name, 'ru'));
+    };
+
     const classCount = rows.filter((r) => r.move.kind === 'class').length;
     const evictedRows = rows.filter((r) => r.move.kind === 'evicted');
-    const skipped = evictedRows.filter((r) => !r.chosen).length;
+    const unresolvedRows = rows.filter((r) => !r.chosen || hasRoomConflict(r.move.lesson, r.chosen));
     const applicable = rows.filter((r) => r.chosen);
-    const roomKeys = new Set<string>();
-    const hasDuplicateDestination = rows.some((row) => {
-        if (!row.chosen) return false;
-        const key = `${row.move.lesson.shift}_${row.move.lesson.period}_${row.chosen}`;
-        if (roomKeys.has(key)) return true;
-        roomKeys.add(key);
-        return false;
-    });
-    const hasUnresolvedMoves = skipped > 0 || hasDuplicateDestination;
+    const hasUnresolvedMoves = unresolvedRows.length > 0;
 
     return (
         <Modal
@@ -769,8 +790,8 @@ export const ClassQuarantineModal = ({
             footer={
                 <div className="flex flex-wrap items-center justify-between gap-2">
                     <p className="text-xs text-slate-500 dark:text-slate-400">
-                        Уроков класса: {classCount} · Выезжают из кабинета: {evictedRows.length - skipped}
-                        {skipped > 0 ? ` · Пропущено: ${skipped}` : ''}
+                        Уроков класса: {classCount} · Выезжают из кабинета: {evictedRows.filter((r) => r.chosen && !unresolvedRows.includes(r)).length}
+                        {unresolvedRows.length > 0 ? ` · Требуют выбора: ${unresolvedRows.length}` : ''}
                     </p>
                     <div className="flex gap-2">
                         <button type="button" onClick={onClose} className="px-3 py-2 text-sm font-semibold text-slate-600 dark:text-slate-300">
@@ -792,7 +813,13 @@ export const ClassQuarantineModal = ({
                                         roomId: r.chosen,
                                         source: r.source,
                                         conflict: false
-                                    }))
+                                    })),
+                                    teacherAssignments: Array.from(parallelGroups.entries()).flatMap(([key, lessons]) => {
+                                        const replacementTeacherId = singleTeachers[key];
+                                        return sharedSlots[key] && replacementTeacherId
+                                            ? lessons.map((lesson) => ({ lesson, replacementTeacherId }))
+                                            : [];
+                                    })
                                 })
                             }
                             className="px-3 py-2 rounded-lg bg-indigo-600 text-white text-sm font-bold disabled:opacity-40"
@@ -840,7 +867,7 @@ export const ClassQuarantineModal = ({
                 ))}
                 {hasUnresolvedMoves && (
                     <p className="rounded-lg bg-rose-50 dark:bg-rose-900/20 px-3 py-2 text-rose-700 dark:text-rose-300">
-                        Нельзя применить неполный план: каждый выезжающий урок должен получить отдельный свободный кабинет, иначе в карантинном кабинете возникнет наложение.
+                        Нельзя применить неполный план: выберите свободный кабинет для каждого отмеченного урока. Наложение разрешено только после явного подтверждения объединения подгрупп одного класса.
                     </p>
                 )}
                 {classId && roomId && plan.moves.length === 0 && (
@@ -850,20 +877,20 @@ export const ClassQuarantineModal = ({
                     {rows.map(({ move, chosen }) => {
                         const meta = names(move.lesson, data);
                         const fromName = roomLabel(data.rooms, move.fromRoomId);
-                        const freeRooms = move.needsManual
-                            ? plan.classRoomIds
-                                  .map((id) => data.rooms.find((room) => room.id === id))
-                                  .filter((room): room is (typeof data.rooms)[number] =>
-                                      Boolean(room && room.id !== roomId && !occupiedAfterPlan(move.lesson).has(room.id))
-                                  )
-                            : [];
+                        const options = roomOptions(move);
+                        const conflict = hasRoomConflict(move.lesson, chosen);
+                        const parallel = move.kind === 'class' ? parallelGroups.get(slotKey(move.lesson)) : undefined;
+                        const shared = Boolean(parallel && sharedSlots[slotKey(move.lesson)]);
+                        const showParallelControls = parallel && rows.find((row) => parallel.some((lesson) => lesson.id === row.move.lesson.id))?.move.lesson.id === move.lesson.id;
                         return (
                             <div
                                 key={move.lesson.id}
                                 className={`flex flex-wrap items-center gap-2 rounded-lg border px-3 py-2 ${
-                                    move.kind === 'class'
-                                        ? 'border-indigo-200 dark:border-indigo-800 bg-indigo-50/50 dark:bg-indigo-900/10'
-                                        : 'border-slate-200 dark:border-slate-700'
+                                    conflict || !chosen
+                                        ? 'border-amber-300 dark:border-amber-700 bg-amber-50/50 dark:bg-amber-900/10'
+                                        : move.kind === 'class'
+                                          ? 'border-indigo-200 dark:border-indigo-800 bg-indigo-50/50 dark:bg-indigo-900/10'
+                                          : 'border-slate-200 dark:border-slate-700'
                                 }`}
                             >
                                 <div className="min-w-0 flex-1">
@@ -875,32 +902,59 @@ export const ClassQuarantineModal = ({
                                 <div className="flex items-center gap-2">
                                     <span className="text-slate-400 line-through">{fromName}</span>
                                     <Icon name="ArrowRight" size={13} className="text-slate-400" />
-                                    {move.needsManual ? (
-                                        freeRooms.length > 0 ? (
-                                            <select
-                                                aria-label={`Кабинет для урока ${move.lesson.period}`}
-                                                value={chosen}
-                                                onChange={(event) => setManual((prev) => ({ ...prev, [move.lesson.id]: event.target.value }))}
-                                                className="w-32 rounded-md border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-800 px-2 py-1 text-xs"
-                                            >
-                                                <option value="">Выбрать свободный</option>
-                                                {freeRooms.map((room) => (
-                                                    <option key={room.id} value={room.id}>{room.name}</option>
-                                                ))}
-                                            </select>
-                                        ) : (
-                                            <span className="text-xs text-amber-700 dark:text-amber-300">свободных кабинетов класса нет</span>
-                                        )
-                                    ) : (
-                                        <span className="font-bold text-indigo-700 dark:text-indigo-300">{roomLabel(data.rooms, chosen)}</span>
-                                    )}
+                                    <select
+                                        aria-label={`Кабинет для ${meta.className}, урок ${move.lesson.period}`}
+                                        value={chosen}
+                                        onChange={(event) => setManual((prev) => ({ ...prev, [move.lesson.id]: event.target.value }))}
+                                        className={`w-40 rounded-md border bg-white dark:bg-slate-800 px-2 py-1 text-xs ${conflict ? 'border-amber-400 text-amber-700 dark:text-amber-300' : 'border-slate-200 dark:border-slate-600'}`}
+                                    >
+                                        <option value="">Выбрать свободный</option>
+                                        {options.map(({ room, busy, preferred }) => (
+                                            <option key={room.id} value={room.id} disabled={busy}>
+                                                {room.name}{preferred ? ' · кабинет класса' : ''}{busy ? ' · занят' : ''}
+                                            </option>
+                                        ))}
+                                    </select>
                                 </div>
+                                {conflict && <p className="w-full text-xs text-amber-700 dark:text-amber-300">Кабинет занят в итоговом плане — выберите другой.</p>}
+                                {showParallelControls && parallel && (
+                                    <div className="w-full rounded-lg bg-white/70 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-600 p-3">
+                                        <label className="flex items-start gap-2 font-semibold text-slate-700 dark:text-slate-200">
+                                            <input
+                                                type="checkbox"
+                                                checked={shared}
+                                                onChange={(event) => setSharedSlots((prev) => ({ ...prev, [slotKey(move.lesson)]: event.target.checked }))}
+                                                className="mt-0.5"
+                                            />
+                                            Разрешить подгруппам этого класса общий кабинет
+                                        </label>
+                                        {shared && (
+                                            <div className="mt-2">
+                                                <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300">
+                                                    Кто проведёт урок
+                                                    <select
+                                                        aria-label={`Учитель для объединённых подгрупп, урок ${move.lesson.period}`}
+                                                        value={singleTeachers[slotKey(move.lesson)] || ''}
+                                                        onChange={(event) => setSingleTeachers((prev) => ({ ...prev, [slotKey(move.lesson)]: event.target.value }))}
+                                                        className={`${inputClass} mt-1`}
+                                                    >
+                                                        <option value="">Оставить текущих учителей ({new Set(parallel.map((lesson) => lesson.teacherId)).size})</option>
+                                                        {Array.from(new Set(parallel.map((lesson) => lesson.teacherId))).map((teacherId) => (
+                                                            <option key={teacherId} value={teacherId}>Один учитель: {data.teachers.find((teacher) => teacher.id === teacherId)?.name || 'учитель удалён'}</option>
+                                                        ))}
+                                                    </select>
+                                                </label>
+                                                <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">Обе записи расписания сохранятся. При выборе одного учителя он будет назначен на обе подгруппы.</p>
+                                            </div>
+                                        )}
+                                    </div>
+                                )}
                             </div>
                         );
                     })}
                 </div>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
-                    Прямой обмен в том же уроке — в приоритете. Для чужих уроков разрешены только кабинеты, которые освобождает карантинный класс.
+                    Прямой обмен в том же уроке — в приоритете. Для чужих уроков сначала предлагаются кабинеты карантинного класса. Любую строку можно изменить вручную; занятые кабинеты недоступны.
                 </p>
             </div>
         </Modal>

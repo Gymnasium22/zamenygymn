@@ -419,8 +419,8 @@ export const SubstitutionsPage = () => {
 
         affectedLessons.forEach((lesson) => {
             const subs = substitutions.filter((s) => s.scheduleItemId === lesson.id && s.date === selectedDate);
-            // Treat any substitution record as resolved
-            if (subs.length > 0) {
+            const hasRoomConflict = subs.some((sub) => isRoomSubstitution(sub) && sub.roomConflict);
+            if (subs.length > 0 && !hasRoomConflict) {
                 resolved.push(lesson);
             } else {
                 pending.push(lesson);
@@ -1104,10 +1104,13 @@ export const SubstitutionsPage = () => {
             reason: string;
             comment: string;
             rows: { lesson: ScheduleItem; kind: 'class' | 'evicted'; roomId: string; source: 'auto' | 'manual'; conflict: boolean }[];
+            teacherAssignments: { lesson: ScheduleItem; replacementTeacherId: string }[];
         }) => {
             const touched = new Set(payload.rows.map((row) => row.lesson.id));
+            const teacherTouched = new Set(payload.teacherAssignments.map((row) => row.lesson.id));
             const removed = substitutionsRef.current.filter(
-                (s) => s.date === selectedDate && touched.has(s.scheduleItemId) && isRoomSubstitution(s)
+                (s) => s.date === selectedDate &&
+                    ((touched.has(s.scheduleItemId) && isRoomSubstitution(s)) || (teacherTouched.has(s.scheduleItemId) && !isRoomSubstitution(s)))
             );
             const removedIds = new Set(removed.map((s) => s.id));
             const next = substitutionsRef.current.filter((s) => !removedIds.has(s.id));
@@ -1125,6 +1128,19 @@ export const SubstitutionsPage = () => {
                     roomChangeScope: 'quarantine',
                     roomChangeSource: row.source,
                     roomConflict: row.conflict || undefined,
+                    comment: payload.comment || undefined,
+                    dayComment: dayComment || undefined
+                });
+            });
+            payload.teacherAssignments.forEach((row) => {
+                if (row.replacementTeacherId === row.lesson.teacherId) return;
+                next.push({
+                    id: generateId(),
+                    date: selectedDate,
+                    scheduleItemId: row.lesson.id,
+                    originalTeacherId: row.lesson.teacherId,
+                    replacementTeacherId: row.replacementTeacherId,
+                    type: 'teacher',
                     comment: payload.comment || undefined,
                     dayComment: dayComment || undefined
                 });

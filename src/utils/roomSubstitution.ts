@@ -252,10 +252,12 @@ export const buildClassQuarantinePlan = (
     const classLessons = active.filter((l) => l.classId === classId);
     const slotCounts = new Map<string, number>();
     classLessons.forEach((l) => slotCounts.set(slotKey(l), (slotCounts.get(slotKey(l)) || 0) + 1));
+    const reportedSlots = new Set<string>();
     const classMoving = classLessons.filter((l) => {
-        if (slotCounts.get(slotKey(l))! > 1) {
-            warnings.push(`${l.period} урок (${l.shift}): у класса несколько уроков в одном слоте — перенесите их вручную.`);
-            return false;
+        const key = slotKey(l);
+        if (slotCounts.get(key)! > 1 && !reportedSlots.has(key)) {
+            reportedSlots.add(key);
+            warnings.push(`${l.period} урок (${l.shift}): у класса несколько уроков в одном слоте. Разведите их по свободным кабинетам или вручную разрешите общий кабинет для подгрупп.`);
         }
         return roomOf(l) !== targetRoomId;
     });
@@ -286,7 +288,8 @@ export const buildClassQuarantinePlan = (
 
     const moves: QuarantineMove[] = [];
     classMoving.forEach((l) => {
-        moves.push({ lesson: l, kind: 'class', fromRoomId: roomOf(l), toRoomId: targetRoomId });
+        const needsManual = slotCounts.get(slotKey(l))! > 1;
+        moves.push({ lesson: l, kind: 'class', fromRoomId: roomOf(l), toRoomId: targetRoomId, ...(needsManual ? { needsManual: true } : {}) });
         occupy(slotKey(l), targetRoomId);
     });
 

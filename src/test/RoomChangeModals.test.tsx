@@ -61,7 +61,8 @@ describe('FreeRoomDayModal', () => {
 });
 
 describe('ClassQuarantineModal', () => {
-    it('не разрешает применить карантин или выбрать посторонний кабинет, если кабинеты класса заняты', () => {
+    it('позволяет вручную выбрать другой свободный кабинет, если кабинеты класса заняты', () => {
+        const onApply = vi.fn();
         render(
             <ClassQuarantineModal
                 date="2026-11-25"
@@ -69,7 +70,7 @@ describe('ClassQuarantineModal', () => {
                 vacation={false}
                 data={data}
                 onClose={vi.fn()}
-                onApply={vi.fn()}
+                onApply={onApply}
             />
         );
 
@@ -79,7 +80,89 @@ describe('ClassQuarantineModal', () => {
         const apply = screen.getByRole('button', { name: 'Применить' });
         expect(apply).toBeDisabled();
         expect(screen.getByText(/Нельзя применить неполный план/)).toBeInTheDocument();
-        expect(screen.queryByLabelText('Кабинет для урока 2')).not.toBeInTheDocument();
-        expect(screen.getByText('свободных кабинетов класса нет')).toBeInTheDocument();
+
+        fireEvent.change(screen.getByLabelText('Кабинет для 5А, урок 2'), { target: { value: 'r301' } });
+        expect(apply).toBeEnabled();
+        fireEvent.click(apply);
+
+        expect(onApply).toHaveBeenCalledWith(expect.objectContaining({
+            rows: expect.arrayContaining([
+                expect.objectContaining({ kind: 'evicted', roomId: 'r301', source: 'manual', conflict: false })
+            ])
+        }));
+    });
+
+    it('не теряет параллельные уроки класса и требует развести их по кабинетам', () => {
+        const onApply = vi.fn();
+        render(
+            <ClassQuarantineModal
+                date="2026-11-25"
+                dayName="Пн"
+                vacation={false}
+                data={{
+                    ...data,
+                    schedule: [lesson('class-a', 'c7v', 4, 'r205'), lesson('class-b', 'c7v', 4, 'r301')]
+                }}
+                onClose={vi.fn()}
+                onApply={onApply}
+            />
+        );
+
+        fireEvent.change(screen.getByLabelText('Класс на карантине'), { target: { value: 'c7v' } });
+        fireEvent.change(screen.getByLabelText('Кабинет на весь день'), { target: { value: 'r101' } });
+
+        const apply = screen.getByRole('button', { name: 'Применить' });
+        expect(apply).toBeDisabled();
+        expect(screen.getAllByText('Кабинет занят в итоговом плане — выберите другой.')).toHaveLength(2);
+
+        fireEvent.change(screen.getAllByLabelText('Кабинет для 7В, урок 4')[1], { target: { value: 'r205' } });
+        expect(apply).toBeEnabled();
+        fireEvent.click(apply);
+
+        const payload = onApply.mock.calls[0][0];
+        expect(payload.rows).toHaveLength(2);
+        expect(payload.rows.map((row: { roomId: string }) => row.roomId).sort()).toEqual(['r101', 'r205']);
+    });
+
+    it('разрешает общий кабинет подгруппам и назначает одного учителя на обе записи', () => {
+        const onApply = vi.fn();
+        const first = { ...lesson('class-a', 'c7v', 4, 'r205'), teacherId: 't1' };
+        const second = { ...lesson('class-b', 'c7v', 4, 'r301'), teacherId: 't2' };
+        render(
+            <ClassQuarantineModal
+                date="2026-11-25"
+                dayName="Пн"
+                vacation={false}
+                data={{
+                    ...data,
+                    teachers: [
+                        { id: 't1', name: 'Первый учитель', subjectIds: ['math'], unavailableDates: [], shifts: ['1 смена'] },
+                        { id: 't2', name: 'Второй учитель', subjectIds: ['math'], unavailableDates: [], shifts: ['1 смена'] }
+                    ],
+                    schedule: [first, second]
+                }}
+                onClose={vi.fn()}
+                onApply={onApply}
+            />
+        );
+
+        fireEvent.change(screen.getByLabelText('Класс на карантине'), { target: { value: 'c7v' } });
+        fireEvent.change(screen.getByLabelText('Кабинет на весь день'), { target: { value: 'r101' } });
+        const apply = screen.getByRole('button', { name: 'Применить' });
+        expect(apply).toBeDisabled();
+
+        fireEvent.click(screen.getByRole('checkbox', { name: 'Разрешить подгруппам этого класса общий кабинет' }));
+        expect(apply).toBeEnabled();
+        expect(screen.queryByText('Кабинет занят в итоговом плане — выберите другой.')).not.toBeInTheDocument();
+
+        fireEvent.change(screen.getByLabelText('Учитель для объединённых подгрупп, урок 4'), { target: { value: 't2' } });
+        fireEvent.click(apply);
+
+        const payload = onApply.mock.calls[0][0];
+        expect(payload.rows.map((row: { roomId: string }) => row.roomId)).toEqual(['r101', 'r101']);
+        expect(payload.teacherAssignments).toEqual([
+            { lesson: first, replacementTeacherId: 't2' },
+            { lesson: second, replacementTeacherId: 't2' }
+        ]);
     });
 });
