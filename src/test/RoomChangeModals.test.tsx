@@ -61,7 +61,7 @@ describe('FreeRoomDayModal', () => {
 });
 
 describe('ClassQuarantineModal', () => {
-    it('не разрешает применить карантин, пока вытесняемый урок не получил кабинет', () => {
+    it('не разрешает применить карантин или выбрать посторонний кабинет, если кабинеты класса заняты', () => {
         render(
             <ClassQuarantineModal
                 date="2026-11-25"
@@ -79,8 +79,7 @@ describe('ClassQuarantineModal', () => {
         const apply = screen.getByRole('button', { name: 'Применить' });
         expect(apply).toBeDisabled();
         expect(screen.getByText(/Нельзя применить неполный план/)).toBeInTheDocument();
-
-        fireEvent.change(screen.getByLabelText('Кабинет для урока 2'), { target: { value: 'r301' } });
-        expect(apply).toBeEnabled();
+        expect(screen.queryByLabelText('Кабинет для урока 2')).not.toBeInTheDocument();
+        expect(screen.getByText('свободных кабинетов класса нет')).toBeInTheDocument();
     });
 });

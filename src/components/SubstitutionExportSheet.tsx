@@ -125,7 +125,11 @@ export const SubstitutionExportSheet = React.forwardRef<HTMLDivElement, Substitu
 
         return (
             <div ref={ref} className="bg-white p-8 min-w-[800px] max-w-[1000px] shadow-xl text-slate-900">
-                <SubstitutionReportHeader exportDate={exportDate} dayComment={dayComment} />
+                <SubstitutionReportHeader
+                    exportDate={exportDate}
+                    dayComment={dayComment}
+                    title={shiftSubs.every(isRoomSubstitution) ? 'Замена кабинетов' : 'Замена учителей'}
+                />
                 <div>
                     <div className="text-xl font-bold bg-slate-100 text-slate-700 p-2 mb-2 uppercase tracking-wide border-l-4 border-indigo-500">
                         {shift}

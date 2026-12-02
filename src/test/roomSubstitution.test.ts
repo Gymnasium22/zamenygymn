@@ -136,6 +136,36 @@ describe('карантин класса', () => {
         expect(plan.moves.map((m) => m.lesson.id)).toEqual(['cl1']);
     });
 
+    it('переселяет чужие уроки только в сменах карантинного класса', () => {
+        const classLesson = lesson({ id: 'class', classId: 'c7v', period: 1, roomId: 'r205', shift: '1 смена' });
+        const firstShift = lesson({ id: 'first', classId: 'c5a', period: 2, roomId: 'r101', shift: '1 смена' });
+        const secondShift = lesson({ id: 'second', classId: 'c5a', period: 2, roomId: 'r101', shift: '2 смена' });
+        const plan = buildClassQuarantinePlan(
+            [classLesson, firstShift, secondShift],
+            [],
+            qDate,
+            'Пн',
+            'c7v',
+            'r101',
+            qRooms,
+            qClasses
+        );
+
+        expect(plan.moves.map((move) => move.lesson.id)).toEqual(['class', 'first']);
+        expect(plan.moves.find((move) => move.lesson.id === 'first')?.toRoomId).toBe('r205');
+    });
+
+    it('возвращает для ручного выбора только кабинеты карантинного класса', () => {
+        const classLesson = lesson({ id: 'class', classId: 'c7v', period: 1, roomId: 'r205' });
+        const evicted = lesson({ id: 'evicted', classId: 'c5a', period: 2, roomId: 'r101' });
+        const staying = lesson({ id: 'staying', classId: 'c5a', period: 2, roomId: 'r205' });
+        const plan = buildClassQuarantinePlan([classLesson, evicted, staying], [], qDate, 'Пн', 'c7v', 'r101', qRooms, qClasses);
+
+        expect(plan.classRoomIds).toEqual(['r205']);
+        expect(plan.classRoomIds).not.toContain('r301');
+        expect(plan.moves.find((move) => move.lesson.id === 'evicted')?.needsManual).toBe(true);
+    });
+
     it('предупреждает, если кабинет меньше класса', () => {
         const smallTarget = { id: 'r101', name: '101', type: 'обычный', floor: 1, capacity: 10 };
         const classLesson = lesson({ id: 'cl1', classId: 'c7v', period: 1, roomId: 'r205' });

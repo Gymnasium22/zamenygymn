@@ -851,7 +851,11 @@ export const ClassQuarantineModal = ({
                         const meta = names(move.lesson, data);
                         const fromName = roomLabel(data.rooms, move.fromRoomId);
                         const freeRooms = move.needsManual
-                            ? data.rooms.filter((room) => room.id !== roomId && !occupiedAfterPlan(move.lesson).has(room.id))
+                            ? plan.classRoomIds
+                                  .map((id) => data.rooms.find((room) => room.id === id))
+                                  .filter((room): room is (typeof data.rooms)[number] =>
+                                      Boolean(room && room.id !== roomId && !occupiedAfterPlan(move.lesson).has(room.id))
+                                  )
                             : [];
                         return (
                             <div
@@ -885,7 +889,7 @@ export const ClassQuarantineModal = ({
                                                 ))}
                                             </select>
                                         ) : (
-                                            <span className="text-xs text-amber-700 dark:text-amber-300">свободных нет — пропустим</span>
+                                            <span className="text-xs text-amber-700 dark:text-amber-300">свободных кабинетов класса нет</span>
                                         )
                                     ) : (
                                         <span className="font-bold text-indigo-700 dark:text-indigo-300">{roomLabel(data.rooms, chosen)}</span>
@@ -896,7 +900,7 @@ export const ClassQuarantineModal = ({
                     })}
                 </div>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
-                    Прямой обмен в том же уроке — в приоритете. Строки без выбранного кабинета не сохраняются.
+                    Прямой обмен в том же уроке — в приоритете. Для чужих уроков разрешены только кабинеты, которые освобождает карантинный класс.
                 </p>
             </div>
         </Modal>

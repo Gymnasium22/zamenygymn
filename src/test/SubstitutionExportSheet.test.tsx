@@ -64,6 +64,13 @@ describe('экспорт сочетания замены учителя и ка�
         expect(screen.getByText('Заменяющий учитель')).toBeInTheDocument();
     });
 
+    it('озаглавливает общий лист только со сменами кабинетов как замену кабинетов', () => {
+        render(<SubstitutionExportSheet {...props} substitutions={[props.substitutions[1]]} />);
+
+        expect(screen.getByRole('heading', { name: 'Замена кабинетов' })).toBeInTheDocument();
+        expect(screen.queryByRole('heading', { name: 'Замена Учителей' })).not.toBeInTheDocument();
+    });
+
     it('показывает заменяющего учителя в отдельном листе кабинетов', () => {
         render(<RoomChangeExportSheet {...props} />);
 

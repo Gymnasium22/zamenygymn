@@ -217,6 +217,7 @@ export interface QuarantineMove {
 export interface QuarantinePlan {
     moves: QuarantineMove[];
     warnings: string[];
+    classRoomIds: string[];
 }
 
 /**
@@ -235,7 +236,7 @@ export const buildClassQuarantinePlan = (
     classes: ClassEntity[]
 ): QuarantinePlan => {
     const warnings: string[] = [];
-    if (!dayName || !classId || !targetRoomId) return { moves: [], warnings };
+    if (!dayName || !classId || !targetRoomId) return { moves: [], warnings, classRoomIds: [] };
 
     const daySubs = substitutions.filter((s) => s.date === date);
     const dayLessons = schedule.filter((l) => l.day === dayName);
@@ -258,7 +259,13 @@ export const buildClassQuarantinePlan = (
         }
         return roomOf(l) !== targetRoomId;
     });
-    const evicted = active.filter((l) => l.classId !== classId && roomOf(l) === targetRoomId);
+    const classShifts = new Set(classLessons.map((lesson) => lesson.shift));
+    const evicted = active.filter(
+        (lesson) =>
+            lesson.classId !== classId &&
+            classShifts.has(lesson.shift) &&
+            roomOf(lesson) === targetRoomId
+    );
 
     const target = rooms.find((r) => r.id === targetRoomId);
     const cls = classes.find((c) => c.id === classId);
@@ -322,5 +329,5 @@ export const buildClassQuarantinePlan = (
             a.lesson.shift.localeCompare(b.lesson.shift, 'ru') ||
             (a.kind === b.kind ? 0 : a.kind === 'class' ? -1 : 1)
     );
-    return { moves, warnings };
+    return { moves, warnings, classRoomIds: classOriginalRooms };
 };
