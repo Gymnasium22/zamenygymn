@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ScheduleItem, Substitution } from '../types';
-import { effectiveRoomId, isRoomSubstitution, lessonsTouchingRoom, suggestFreeRoom, suggestFreeRooms, listRoomOptions, buildClassQuarantinePlan } from '../utils/roomSubstitution';
+import { effectiveRoomId, hasUnresolvedTeacherAbsence, isRoomSubstitution, lessonsTouchingRoom, suggestFreeRoom, suggestFreeRooms, listRoomOptions, buildClassQuarantinePlan } from '../utils/roomSubstitution';
 
 const lesson = (patch: Partial<ScheduleItem>): ScheduleItem => ({
     id: 'l1',
@@ -63,6 +63,14 @@ describe('room substitution', () => {
         const options = rooms.map((room) => ({ room, busy: false, conflictText: '' }));
         expect(suggestFreeRooms(lesson({}), classes, rooms, options, 2, ['r210'])).toEqual([rooms[2]]);
         expect(suggestFreeRooms(lesson({}), classes, rooms, options, 0)).toEqual([]);
+    });
+
+    it('кабинетная замена не закрывает потребность в замене отсутствующего учителя', () => {
+        const item = lesson({});
+        const roomOnly = sub({ type: 'room', replacementRoomId: 'r210' });
+        expect(hasUnresolvedTeacherAbsence(item, [roomOnly], new Set(['t1']))).toBe(true);
+        expect(hasUnresolvedTeacherAbsence(item, [roomOnly, sub({ id: 'teacher', type: 'teacher', replacementTeacherId: 't2' })], new Set(['t1']))).toBe(false);
+        expect(hasUnresolvedTeacherAbsence(item, [roomOnly], new Set())).toBe(false);
     });
 
     it('на весь день берёт уроки кабинета и пропускает уже перенесённые', () => {

@@ -213,6 +213,19 @@ const collectRoomOccupancies = (
     return occupancies;
 };
 
+export const getTeacherAssignmentRoomIds = (
+    lesson: ScheduleItem,
+    selectedRoomId: string,
+    isMerger: boolean,
+    mergeTargetLessons: ScheduleItem[]
+): string[] => {
+    const changedRoom = selectedRoomId && selectedRoomId !== lesson.roomId ? [selectedRoomId] : [];
+    const targetRooms = isMerger
+        ? mergeTargetLessons.map((target) => target.roomId).filter((roomId): roomId is string => Boolean(roomId))
+        : [];
+    return Array.from(new Set([...changedRoom, ...targetRooms]));
+};
+
 /**
  * Проверяет, что кабинеты не заняты другими уроками или заменами в этом слоте.
  * Уроки, которые участвуют в самой операции, передаются в excludeLessonIds.

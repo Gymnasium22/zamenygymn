@@ -179,6 +179,12 @@ export interface DayRoomLesson {
     currentRoomId?: string | null;
 }
 
+export const hasUnresolvedTeacherAbsence = (
+    lesson: ScheduleItem,
+    subs: Substitution[],
+    absentTeacherIds: Set<string>
+): boolean => absentTeacherIds.has(lesson.teacherId) && !subs.some((sub) => !isRoomSubstitution(sub));
+
 export const lessonsTouchingRoom = (
     schedule: ScheduleItem[],
     substitutions: Substitution[],

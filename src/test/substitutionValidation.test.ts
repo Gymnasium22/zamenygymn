@@ -4,6 +4,7 @@ import {
     getMergeTargetLessons,
     getRoomConflicts,
     getTargetLessonConflicts,
+    getTeacherAssignmentRoomIds,
     isTeacherBusyAtSlot
 } from '../utils/substitutionValidation';
 
@@ -289,5 +290,31 @@ describe('isTeacherBusyAtSlot', () => {
         );
 
         expect(busy).toBe(true);
+    });
+});
+
+
+describe('getTeacherAssignmentRoomIds', () => {
+    it('не проверяет исходный спортзал при обычной замене учителя', () => {
+        const source = lesson({ id: 'source', classId: '5A', teacherId: 'absent', roomId: 'gym' });
+        const other = lesson({ id: 'other', classId: '11V', teacherId: 'teacher-b', roomId: 'gym' });
+
+        const roomIds = getTeacherAssignmentRoomIds(source, '', false, []);
+        const conflicts = getRoomConflicts([source, other], [], date, source, roomIds, new Set([source.id]));
+
+        expect(roomIds).toEqual([]);
+        expect(conflicts).toEqual([]);
+    });
+
+    it('проверяет только новый кабинет при его явном изменении', () => {
+        const source = lesson({ id: 'source', classId: '5A', teacherId: 'absent', roomId: 'gym' });
+        expect(getTeacherAssignmentRoomIds(source, '204', false, [])).toEqual(['204']);
+        expect(getTeacherAssignmentRoomIds(source, 'gym', false, [])).toEqual([]);
+    });
+
+    it('при объединении проверяет кабинеты целей, а не исходный кабинет', () => {
+        const source = lesson({ id: 'source', classId: '5A', teacherId: 'absent', roomId: 'gym' });
+        const target = lesson({ id: 'target', classId: '6B', teacherId: 'teacher-b', roomId: '204' });
+        expect(getTeacherAssignmentRoomIds(source, '', true, [target])).toEqual(['204']);
     });
 });

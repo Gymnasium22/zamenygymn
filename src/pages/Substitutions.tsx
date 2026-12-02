@@ -41,10 +41,11 @@ import {
     getMergeTargetLessons,
     getRoomConflicts,
     getTargetLessonConflicts,
+    getTeacherAssignmentRoomIds,
     isTeacherBusyAtSlot,
     SubstitutionConflict
 } from '../utils/substitutionValidation';
-import { effectiveRoomId, formatRoomArrow, isRoomSubstitution, roomLabel } from '../utils/roomSubstitution';
+import { effectiveRoomId, formatRoomArrow, hasUnresolvedTeacherAbsence, isRoomSubstitution, roomLabel } from '../utils/roomSubstitution';
 import { FreeRoomDayModal, LessonPickModal, RoomChangeModal, ClassQuarantineModal } from '../components/Substitutions/RoomChangeModals';
 
 export const SubstitutionsPage = () => {
@@ -242,10 +243,7 @@ export const SubstitutionsPage = () => {
                     );
                 }
 
-                const roomIds = (isMerger
-                    ? [selectedRoomId || item.roomId, ...mergeTargetLessons.map((lesson) => lesson.roomId)]
-                    : [selectedRoomId || item.roomId]
-                ).filter((roomId): roomId is string => Boolean(roomId));
+                const roomIds = getTeacherAssignmentRoomIds(item, selectedRoomId, isMerger, mergeTargetLessons);
 
                 if (roomIds.length > 0) {
                     conflicts.push(
@@ -417,10 +415,12 @@ export const SubstitutionsPage = () => {
         const pending: ScheduleItem[] = [];
         const resolved: ScheduleItem[] = [];
 
+        const absentTeacherIds = new Set(absentTeachers.map((teacher) => teacher.id));
         affectedLessons.forEach((lesson) => {
             const subs = substitutions.filter((s) => s.scheduleItemId === lesson.id && s.date === selectedDate);
             const hasRoomConflict = subs.some((sub) => isRoomSubstitution(sub) && sub.roomConflict);
-            if (subs.length > 0 && !hasRoomConflict) {
+            const needsTeacher = hasUnresolvedTeacherAbsence(lesson, subs, absentTeacherIds);
+            if (subs.length > 0 && !hasRoomConflict && !needsTeacher) {
                 resolved.push(lesson);
             } else {
                 pending.push(lesson);
@@ -428,7 +428,7 @@ export const SubstitutionsPage = () => {
         });
 
         return { pendingLessons: pending, resolvedLessons: resolved };
-    }, [affectedLessons, substitutions, selectedDate]);
+    }, [affectedLessons, substitutions, selectedDate, absentTeachers]);
 
     const openAbsenceModal = (id: string) => {
         const teacher = teachers.find((t) => t.id === id);
@@ -506,13 +506,7 @@ export const SubstitutionsPage = () => {
                     );
                 }
 
-                const targetRoomIds = Array.from(
-                    new Set(
-                        [lesson.roomId, ...targetLessons.map((target) => target.roomId)].filter(
-                            (roomId): roomId is string => Boolean(roomId)
-                        )
-                    )
-                );
+                const targetRoomIds = getTeacherAssignmentRoomIds(lesson, '', true, targetLessons);
                 if (targetRoomIds.length > 0) {
                     conflicts.push(
                         ...getRoomConflicts(
@@ -526,18 +520,6 @@ export const SubstitutionsPage = () => {
                         )
                     );
                 }
-            } else if (batchActionType === 'replace' && lesson.roomId) {
-                conflicts.push(
-                    ...getRoomConflicts(
-                        activeSchedule,
-                        substitutionsForCheck,
-                        selectedDate,
-                        slot,
-                        [lesson.roomId],
-                        new Set([lesson.id]),
-                        excludeSubstitutionIds
-                    )
-                );
             }
 
             const baseSub: Substitution = {
