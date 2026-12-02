@@ -38,36 +38,36 @@ export const authAdapter: AuthAdapter = {
     },
     onAuthStateChanged: (callback, onError) => {
         let currentUser: UnifiedUser | null = null;
+        let hasAuthEvent = false;
+        let disposed = false;
 
-        // Immediately check current user — onAuthStateChange only fires on changes, not initial state
         withTimeout(supabase.auth.getUser())
-            .then(({ data: userData }) => {
-                if (userData.user) {
-                    const newUser = { id: userData.user.id, email: userData.user.email || '' };
-                    currentUser = newUser;
-                    callback(newUser);
-                } else {
-                    currentUser = null;
-                    callback(null);
-                }
+            .then(({ data: userData, error }) => {
+                if (disposed || hasAuthEvent) return;
+                if (error) throw error;
+                currentUser = userData.user
+                    ? { id: userData.user.id, email: userData.user.email || '' }
+                    : null;
+                callback(currentUser);
             })
-            .catch(onError);
+            .catch((error) => {
+                if (!disposed && !hasAuthEvent) onError?.(error);
+            });
 
-        const { data } = supabase.auth.onAuthStateChange((_event, session) => {
-            if (session?.user) {
-                const newUser = { id: session.user.id, email: session.user.email || '' };
-                if (!currentUser || currentUser.id !== newUser.id || currentUser.email !== newUser.email) {
-                    currentUser = newUser;
-                    callback(currentUser);
-                }
-            } else {
-                if (currentUser !== null) {
-                    currentUser = null;
-                    callback(null);
-                }
+        const { data } = supabase.auth.onAuthStateChange((event, session) => {
+            hasAuthEvent = true;
+            const newUser = session?.user
+                ? { id: session.user.id, email: session.user.email || '' }
+                : null;
+            if (event === 'INITIAL_SESSION' || currentUser?.id !== newUser?.id || currentUser?.email !== newUser?.email) {
+                currentUser = newUser;
+                callback(currentUser);
             }
         });
-        return data.subscription.unsubscribe;
+        return () => {
+            disposed = true;
+            data.subscription.unsubscribe();
+        };
     },
     signIn: async (email, password) => {
         const { data, error } = await supabase.auth.signInWithPassword({ email, password });

@@ -1992,7 +1992,7 @@ export const SubstitutionsPage = () => {
                 </div>
             ) : (
             <div className="flex flex-col gap-4">
-                <div className="bg-white dark:bg-dark-800 p-4 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700">
+                <div className={`${roomActionsOpen ? 'relative z-50' : ''} bg-white dark:bg-dark-800 p-4 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700`}>
                     <div className="flex flex-wrap gap-4 items-center">
                         <div className="grow basis-[28rem] min-w-[min(100%,28rem)]">
                             <label className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase mb-2 block">
@@ -2072,7 +2072,7 @@ export const SubstitutionsPage = () => {
                                     <Icon name="ChevronRight" className="rotate-90 shrink-0" size={14} />
                                 </button>
                                 {roomActionsOpen && (
-                                    <div className="absolute right-0 top-full z-50 mt-2 w-72 overflow-hidden rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-xl" role="menu">
+                                    <div className="absolute right-0 top-full z-50 mt-2 max-h-[calc(100vh-12rem)] w-72 overflow-y-auto rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-xl" role="menu">
                                         <button
                                             type="button"
                                             role="menuitem"
