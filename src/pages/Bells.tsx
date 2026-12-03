@@ -281,6 +281,7 @@ export const BellsPage = () => {
     const [shortDayHint, setShortDayHint] = useState<string | null>(null);
     const [isExportModalOpen, setIsExportModalOpen] = useState(false);
     const [exportDate, setExportDate] = useState<string>(new Date().toISOString().split('T')[0]);
+    const [exportShift, setExportShift] = useState<'both' | Shift>('both');
     const [isSendingTelegram, setIsSendingTelegram] = useState(false);
     const exportRef = useRef<HTMLDivElement>(null);
 
@@ -443,6 +444,10 @@ export const BellsPage = () => {
         }
     };
 
+    const exportShifts = exportShift === 'both' ? [Shift.First, Shift.Second] : [exportShift];
+    const exportShiftLabel = exportShift === 'both' ? 'Обе смены' : exportShift;
+    const exportShiftSuffix = exportShift === 'both' ? '' : `_${exportShift.replace(/\s/g, '_')}`;
+
     const getExportContent = () => {
         const safeExportDate = exportDate ? escapeHtml(formatDateEuropean(exportDate)) : '';
         const badge = (period: number, cancelled: boolean) => `
@@ -510,8 +515,9 @@ export const BellsPage = () => {
                 </table>`;
         };
 
+        const isSingleShift = exportShifts.length === 1;
         return `
-            <div style="font-family: Arial, sans-serif; padding: 16px 36px 24px 36px; background:#ffffff; width:1000px; color:#1e293b; box-sizing:border-box;">
+            <div style="font-family: Arial, sans-serif; padding: 16px 36px 24px 36px; background:#ffffff; width:${isSingleShift ? '520px' : '1000px'}; color:#1e293b; box-sizing:border-box;">
                 <table cellpadding="0" cellspacing="0" style="width:100%; border-collapse:collapse; margin-bottom:22px;">
                     <tr>
                         <td style="text-align:center; padding:8px 0 0 0;">
@@ -525,10 +531,14 @@ export const BellsPage = () => {
                         </td>
                     </tr>
                 </table>
-                <table cellpadding="0" cellspacing="0" style="width:100%; border-collapse:separate; border-spacing:28px 0;">
+                <table cellpadding="0" cellspacing="0" style="width:100%; border-collapse:separate; border-spacing:${isSingleShift ? '0' : '28px 0'};">
                     <tr>
-                        <td style="width:50%; vertical-align:top;">${column(Shift.First)}</td>
-                        <td style="width:50%; vertical-align:top;">${column(Shift.Second)}</td>
+                        ${exportShifts
+                            .map(
+                                (shift) =>
+                                    `<td style="width:${isSingleShift ? '100%' : '50%'}; vertical-align:top;">${column(shift)}</td>`
+                            )
+                            .join('')}
                     </tr>
                 </table>
                 <table cellpadding="0" cellspacing="0" style="width:100%; border-collapse:collapse; margin-top:28px; border-top:2px solid #e2e8f0;">
@@ -550,7 +560,7 @@ export const BellsPage = () => {
     const exportBellsToPng = async () => {
         if (!exportRef.current) return;
         const preset = settings.bellPresets?.find((p) => p.id === selectedPresetId);
-        await exportService.captureAndDownloadPng(exportRef.current, `Звонки_${preset?.name || 'Расписание'}.png`);
+        await exportService.captureAndDownloadPng(exportRef.current, `Звонки_${preset?.name || 'Расписание'}${exportShiftSuffix}.png`);
     };
 
     const sendBellsToTelegram = async () => {
@@ -570,8 +580,8 @@ export const BellsPage = () => {
         }
         const preset = settings.bellPresets?.find((p) => p.id === selectedPresetId);
         const dateStr = exportDate ? formatDateEuropean(exportDate) : '';
-        const fileName = `Звонки_${preset?.name || 'Расписание'}.png`;
-        const caption = [`Расписание звонков`, preset?.name, dateStr].filter(Boolean).join(' · ');
+        const fileName = `Звонки_${preset?.name || 'Расписание'}${exportShiftSuffix}.png`;
+        const caption = [`Расписание звонков`, exportShiftLabel, preset?.name, dateStr].filter(Boolean).join(' · ');
         setIsSendingTelegram(true);
         try {
             await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
@@ -605,7 +615,7 @@ export const BellsPage = () => {
         const height = (canvas.height * width) / canvas.width;
         pdf.addImage(imgData, 'PNG', 0, 0, width, height);
         const preset = settings.bellPresets?.find((p) => p.id === selectedPresetId);
-        pdf.save(`Звонки_${preset?.name || 'Расписание'}.pdf`);
+        pdf.save(`Звонки_${preset?.name || 'Расписание'}${exportShiftSuffix}.pdf`);
     };
 
     const exportBellsToExcel = () => {
@@ -626,7 +636,7 @@ export const BellsPage = () => {
                 </tr>
         `;
 
-        [Shift.First, Shift.Second].forEach((shift) => {
+        exportShifts.forEach((shift) => {
             const shiftName = shift === Shift.First ? '1-я смена' : '2-я смена';
 
             SHIFT_PERIODS[shift].forEach((period, index) => {
@@ -861,15 +871,39 @@ export const BellsPage = () => {
             >
                 <div className="space-y-6">
                     <div className="flex flex-col md:flex-row justify-between items-center gap-4 bg-slate-50 dark:bg-slate-700/50 p-4 rounded-2xl border border-slate-100 dark:border-slate-600">
-                        <div className="flex items-center gap-4">
-                            <label className="text-sm font-bold text-slate-600 dark:text-slate-300">
-                                Дата для документа:
-                            </label>
-                            <DateInput
-                                value={exportDate}
-                                onChange={setExportDate}
-                                className="border border-slate-200 dark:border-slate-600 p-2 rounded-xl text-sm font-bold bg-white dark:bg-slate-800 dark:text-white"
-                            />
+                        <div className="flex flex-col gap-3">
+                            <div className="flex items-center gap-4">
+                                <label className="text-sm font-bold text-slate-600 dark:text-slate-300">
+                                    Дата для документа:
+                                </label>
+                                <DateInput
+                                    value={exportDate}
+                                    onChange={setExportDate}
+                                    className="border border-slate-200 dark:border-slate-600 p-2 rounded-xl text-sm font-bold bg-white dark:bg-slate-800 dark:text-white"
+                                />
+                            </div>
+                            <div className="flex flex-wrap items-center gap-2">
+                                <span className="text-sm font-bold text-slate-600 dark:text-slate-300 mr-2">Смена:</span>
+                                {([
+                                    ['both', 'Обе смены'],
+                                    [Shift.First, '1 смена'],
+                                    [Shift.Second, '2 смена']
+                                ] as const).map(([value, label]) => (
+                                    <button
+                                        key={value}
+                                        type="button"
+                                        onClick={() => setExportShift(value)}
+                                        aria-pressed={exportShift === value}
+                                        className={`px-3 py-2 rounded-xl text-sm font-bold transition ${
+                                            exportShift === value
+                                                ? 'bg-indigo-600 text-white shadow-sm'
+                                                : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-600 hover:border-indigo-400'
+                                        }`}
+                                    >
+                                        {label}
+                                    </button>
+                                ))}
+                            </div>
                         </div>
                         <div className="flex gap-2 flex-wrap justify-center">
                             <button
