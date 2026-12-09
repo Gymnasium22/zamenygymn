@@ -552,6 +552,9 @@ export const DataProvider: React.FC<{ children: React.ReactNode; initialData?: A
                             handleError.offline(dbError, 'сохранения данных', dataToPersist, organizationId);
                             setSaveStatus('queued');
                             setQueueLength(syncQueue.items.length);
+                            if (navigator.onLine) {
+                                void syncQueue.process(dataProvider, user, organizationId);
+                            }
                             // НЕ откатываем интерфейс - данные остались в localStorage и будут синхронизированы позже
                         }
                     }
@@ -644,6 +647,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode; initialData?: A
         window.addEventListener('online', handleOnline);
         window.addEventListener('offline', handleOffline);
         window.addEventListener('app-sync-queue', handleQueue);
+        handleOnline();
         return () => {
             window.removeEventListener('online', handleOnline);
             window.removeEventListener('offline', handleOffline);

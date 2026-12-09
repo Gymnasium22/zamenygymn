@@ -321,6 +321,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
                         uid,
                         async (loadedProfile) => {
                             console.log('[AuthContext] Profile loaded:', loadedProfile);
+                            setAuthError(null);
                             await applyProfile(loadedProfile);
                             setLoading(false);
                         },

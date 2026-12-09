@@ -3,9 +3,13 @@ import { UserProfile, UserRole, Permission, PageId } from '../../types';
 import { getRoleDefaults } from '../users';
 
 const PROFILE_TIMEOUT_MS = 15000;
+const PROFILE_RETRY_DELAYS_MS = [2000, 5000, 10000];
 
 export const supabaseUsersService = {
     subscribe: (uid: string, onNext: (profile: UserProfile | null) => void, onError?: (error: Error) => void) => {
+        let disposed = false;
+        let retryTimer: ReturnType<typeof setTimeout> | null = null;
+        let retryAttempt = 0;
         const channelName = `profiles_changes_${uid}_${Date.now()}`;
         const channel = supabase
             .channel(channelName)
@@ -13,6 +17,9 @@ export const supabaseUsersService = {
                 'postgres_changes',
                 { event: '*', schema: 'public', table: 'profiles', filter: `id=eq.${uid}` },
                 (payload) => {
+                    if (retryTimer) clearTimeout(retryTimer);
+                    retryTimer = null;
+                    retryAttempt = 0;
                     const data = payload.new as Record<string, unknown>;
                     if (!data) {
                         onNext(null);
@@ -23,10 +30,28 @@ export const supabaseUsersService = {
             )
             .subscribe();
 
-        // Initial fetch
-        supabaseUsersService.getById(uid).then(onNext).catch(onError);
+        const loadProfile = async () => {
+            try {
+                const profile = await supabaseUsersService.getById(uid);
+                if (disposed) return;
+                retryAttempt = 0;
+                onNext(profile);
+            } catch (error) {
+                if (disposed) return;
+                onError?.(error as Error);
+                const delay = PROFILE_RETRY_DELAYS_MS[Math.min(retryAttempt, PROFILE_RETRY_DELAYS_MS.length - 1)];
+                retryAttempt++;
+                retryTimer = setTimeout(() => {
+                    retryTimer = null;
+                    void loadProfile();
+                }, delay);
+            }
+        };
+        void loadProfile();
 
         return () => {
+            disposed = true;
+            if (retryTimer) clearTimeout(retryTimer);
             supabase.removeChannel(channel);
         };
     },

@@ -37,8 +37,12 @@ export const CloudSaveStatus: React.FC<{ compact?: boolean }> = ({ compact }) =>
         cls = 'text-indigo-700 bg-indigo-50 dark:bg-indigo-900/25 dark:text-indigo-300';
         icon = 'Loader';
     } else if (saveStatus === 'queued' || queueLength > 0) {
-        label = 'Ждёт сеть';
-        sub = queueLength > 1 ? `${queueLength} изменений в очереди` : 'синхронизируется при связи';
+        label = navigator.onLine ? 'Повтор сохранения' : 'Ждёт сеть';
+        sub = queueLength > 1
+            ? `${queueLength} изменений в очереди`
+            : navigator.onLine
+              ? 'автоматическая отправка'
+              : 'синхронизируется при связи';
         cls = 'text-amber-800 bg-amber-50 dark:bg-amber-900/25 dark:text-amber-300';
         icon = 'WifiOff';
     } else if (saveStatus === 'error') {

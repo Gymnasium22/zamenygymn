@@ -280,6 +280,77 @@ const resolveScheduleItemRef = (value: unknown): string | null => {
     return asUuid(s) || uuidFromSeed(s);
 };
 
+const SCHEDULE_COMPARISON_FIELDS = [
+    'organization_id',
+    'semester',
+    'day',
+    'period',
+    'shift',
+    'class_id',
+    'subject_id',
+    'teacher_id',
+    'room_id',
+    'direction',
+    'academic_year'
+] as const;
+
+export const getChangedScheduleRows = (
+    items: Array<Record<string, unknown>>,
+    existing: Array<Record<string, unknown>>
+) => {
+    const existingById = new Map(existing.map((row) => [row.id, row]));
+    return items.filter((item) => {
+        const current = existingById.get(item.id);
+        if (!current) return true;
+        return SCHEDULE_COMPARISON_FIELDS.some((field) => item[field] !== current[field]);
+    });
+};
+
+export const createCoalescedLoader = (load: () => Promise<void>, delayMs = 500) => {
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    let running = false;
+    let pending = false;
+    let disposed = false;
+
+    const run = async () => {
+        if (disposed) return;
+        timer = null;
+        if (running) {
+            pending = true;
+            return;
+        }
+        running = true;
+        try {
+            await load();
+        } finally {
+            running = false;
+            if (pending && !disposed) {
+                pending = false;
+                timer = setTimeout(run, delayMs);
+            }
+        }
+    };
+
+    const request = (immediate = false) => {
+        if (disposed) return;
+        if (running) {
+            pending = true;
+            return;
+        }
+        if (timer) clearTimeout(timer);
+        timer = setTimeout(run, immediate ? 0 : delayMs);
+    };
+
+    const dispose = () => {
+        disposed = true;
+        pending = false;
+        if (timer) clearTimeout(timer);
+        timer = null;
+    };
+
+    return { request, dispose };
+};
+
 export const supabaseDbService = {
     subscribe: (onData: (data: AppData) => void, onError: (error: Error) => void, orgId: string | null) => {
         const loadAll = async () => {
@@ -430,27 +501,50 @@ export const supabaseDbService = {
             onError(new Error(`Data loading timed out after ${timeoutMs}ms`));
         }, timeoutMs);
 
-        loadAll().then(() => clearTimeout(timeout)).catch(() => clearTimeout(timeout));
+        let initialLoad = true;
+        const reload = createCoalescedLoader(async () => {
+            await loadAll();
+            if (initialLoad) {
+                initialLoad = false;
+                clearTimeout(timeout);
+            }
+        });
+        reload.request(true);
 
         const channelPrefix = Date.now();
-        const channels = [
-            supabase.channel(`settings_changes_${channelPrefix}`).on('postgres_changes', { event: '*', schema: 'public', table: 'settings' }, loadAll).subscribe(),
-            supabase.channel(`teachers_changes_${channelPrefix}`).on('postgres_changes', { event: '*', schema: 'public', table: 'teachers' }, loadAll).subscribe(),
-            supabase.channel(`subjects_changes_${channelPrefix}`).on('postgres_changes', { event: '*', schema: 'public', table: 'subjects' }, loadAll).subscribe(),
-            supabase.channel(`classes_changes_${channelPrefix}`).on('postgres_changes', { event: '*', schema: 'public', table: 'classes' }, loadAll).subscribe(),
-            supabase.channel(`rooms_changes_${channelPrefix}`).on('postgres_changes', { event: '*', schema: 'public', table: 'rooms' }, loadAll).subscribe(),
-            supabase.channel(`schedule_changes_${channelPrefix}`).on('postgres_changes', { event: '*', schema: 'public', table: 'schedule_items' }, loadAll).subscribe(),
-            supabase.channel(`substitutions_changes_${channelPrefix}`).on('postgres_changes', { event: '*', schema: 'public', table: 'substitutions' }, loadAll).subscribe(),
-            supabase.channel(`duty_changes_${channelPrefix}`).on('postgres_changes', { event: '*', schema: 'public', table: 'duty' }, loadAll).subscribe(),
-            supabase.channel(`nutrition_changes_${channelPrefix}`).on('postgres_changes', { event: '*', schema: 'public', table: 'nutrition' }, loadAll).subscribe(),
-            supabase.channel(`absenteeism_changes_${channelPrefix}`).on('postgres_changes', { event: '*', schema: 'public', table: 'absenteeism' }, loadAll).subscribe(),
-            supabase.channel(`duty_zones_changes_${channelPrefix}`).on('postgres_changes', { event: '*', schema: 'public', table: 'duty_zones' }, loadAll).subscribe(),
-            supabase.channel(`bell_schedule_changes_${channelPrefix}`).on('postgres_changes', { event: '*', schema: 'public', table: 'bell_schedule' }, loadAll).subscribe()
+        const tables = [
+            'settings',
+            'teachers',
+            'subjects',
+            'classes',
+            'rooms',
+            'schedule_items',
+            'substitutions',
+            'duty',
+            'nutrition',
+            'absenteeism',
+            'duty_zones',
+            'bell_schedule'
         ];
+        const channel = supabase.channel(`data_changes_${channelPrefix}`);
+        tables.forEach((table) => {
+            channel.on(
+                'postgres_changes',
+                {
+                    event: '*',
+                    schema: 'public',
+                    table,
+                    filter: `organization_id=eq.${orgId}`
+                },
+                () => reload.request()
+            );
+        });
+        channel.subscribe();
 
         return () => {
             clearTimeout(timeout);
-            channels.forEach((ch) => supabase.removeChannel(ch));
+            reload.dispose();
+            supabase.removeChannel(channel);
         };
     },
 
@@ -826,13 +920,15 @@ export const supabaseDbService = {
             const items = rows.map((s) => mapScheduleItem(s, semester)).filter(filterScheduleItem);
             const { data: existing, error: fetchError } = await supabase
                 .from('schedule_items')
-                .select('id')
+                .select('*')
                 .eq('organization_id', orgId)
                 .eq('semester', semester);
             if (fetchError) throw fetchError;
-            const existingIds = new Set((existing || []).map((r: { id: string }) => r.id));
-            if (items.length > 0) {
-                const { error: upsertError } = await supabase.from('schedule_items').upsert(items);
+            const existingRows = (existing || []) as Array<Record<string, unknown>>;
+            const existingIds = new Set(existingRows.map((r) => r.id as string));
+            const rowsToWrite = getChangedScheduleRows(items, existingRows);
+            if (rowsToWrite.length > 0) {
+                const { error: upsertError } = await supabase.from('schedule_items').upsert(rowsToWrite);
                 if (upsertError) throw upsertError;
             }
             const newIds = new Set(items.map((i) => i.id as string));
@@ -846,7 +942,9 @@ export const supabaseDbService = {
                     .in('id', idsToDelete);
                 if (deleteError) throw deleteError;
             }
-            logger.log(`[DB Save] schedule_items (${semester}): ${items.length} rows, ${idsToDelete.length} deleted`);
+            logger.log(
+                `[DB Save] schedule_items (${semester}): ${rowsToWrite.length} changed of ${items.length}, ${idsToDelete.length} deleted`
+            );
         };
 
         // During full imports, skip rows that reference classes/subjects/teachers/rooms

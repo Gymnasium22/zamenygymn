@@ -607,9 +607,10 @@ export const SchedulePage = ({ readOnly: readOnlyProp = false, semester = 1 }: S
             if (idx >= 0) newSchedule[idx] = item;
             else newSchedule.push(item);
         });
-        await saveCurrentSchedule(newSchedule);
+        const saving = saveCurrentSchedule(newSchedule);
         setIsEditorOpen(false);
         setSaveConflictModalOpen(false);
+        await saving.catch(() => undefined);
     };
 
     const handleSaveItem = async () => {
